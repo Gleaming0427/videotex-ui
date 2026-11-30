@@ -66,6 +66,9 @@ export function App() {
       <header className="demo-header">
         <h1>videotex-ui</h1>
         <p>React UI kit inspired by French Videotex: 40 × 25 grid, mosaic graphics, 8 colors.</p>
+        <p>
+          <a href="#converter-heading">Turn your own picture into mosaic characters</a>, then see it on the screen.
+        </p>
       </header>
 
       <div className="demo-terminal">
@@ -153,8 +156,6 @@ export function App() {
         </span>
       </div>
 
-      <TwoModes palette={palette} crt={crt} baud={slow ? MINITEL_BAUD : false} sound={sound} />
-
       <MosaicConverter
         shownUrl={shown?.url ?? null}
         onShow={(picture) => {
@@ -163,6 +164,8 @@ export function App() {
           document.querySelector('.demo-terminal')?.scrollIntoView();
         }}
       />
+
+      <TwoModes palette={palette} crt={crt} baud={slow ? MINITEL_BAUD : false} sound={sound} />
     </main>
   );
 }
