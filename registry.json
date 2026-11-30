@@ -30,6 +30,11 @@
           "target": "@components/videotex/react/mosaicStyle.ts"
         },
         {
+          "path": "src/react/pageCanvas.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/pageCanvas.ts"
+        },
+        {
           "path": "src/core/builder.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/builder.ts"
@@ -83,6 +88,11 @@
           "path": "src/core/regions.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
         },
         {
           "path": "src/core/reveal.ts",
@@ -172,6 +182,11 @@
           "path": "src/core/regions.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
         },
         {
           "path": "src/core/reveal.ts",
@@ -273,6 +288,11 @@
           "target": "@components/videotex/core/regions.ts"
         },
         {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
@@ -370,6 +390,11 @@
           "path": "src/core/regions.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
         },
         {
           "path": "src/core/reveal.ts",
@@ -471,6 +496,11 @@
           "target": "@components/videotex/core/regions.ts"
         },
         {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
@@ -570,6 +600,11 @@
           "target": "@components/videotex/core/regions.ts"
         },
         {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
@@ -667,6 +702,11 @@
           "path": "src/core/regions.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
         },
         {
           "path": "src/core/reveal.ts",
@@ -773,6 +813,11 @@
           "target": "@components/videotex/core/regions.ts"
         },
         {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
@@ -857,6 +902,11 @@
           "target": "@components/videotex/react/mosaicStyle.ts"
         },
         {
+          "path": "src/react/pageCanvas.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/pageCanvas.ts"
+        },
+        {
           "path": "src/core/builder.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/builder.ts"
@@ -910,6 +960,11 @@
           "path": "src/core/regions.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
         },
         {
           "path": "src/core/reveal.ts",

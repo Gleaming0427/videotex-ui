@@ -9,3 +9,4 @@ export * from './keys';
 export * from './regions';
 export * from './image';
 export * from './font';
+export * from './render';

@@ -43,6 +43,7 @@ export function App() {
   }, []);
   const page = useMemo(() => buildPage(state.page), [state.page]);
   const [palette, setPalette] = useState<PaletteName>('color');
+  const [renderer, setRenderer] = useState<'dom' | 'canvas'>('dom');
   const [crt, setCrt] = useState(true);
   const [slow, setSlow] = useState(true);
   const [layout, setLayout] = useState<'faithful' | 'compact'>('faithful');
@@ -77,6 +78,7 @@ export function App() {
           revealKey={revealKey}
           palette={palette}
           crt={crt}
+          renderer={renderer}
           baud={slow ? MINITEL_BAUD : false}
           onRevealEnd={() => setDisplayed(revealKey)}
           aria-label="Fictional Videotex service"
@@ -135,6 +137,9 @@ export function App() {
       <div className="demo-controls" role="group" aria-label="Demo settings">
         <button type="button" onClick={() => setPalette((p) => (p === 'color' ? 'monochrome' : 'color'))}>
           Palette: {palette}
+        </button>
+        <button type="button" onClick={() => setRenderer((r) => (r === 'dom' ? 'canvas' : 'dom'))}>
+          Renderer: {renderer === 'dom' ? 'DOM' : 'canvas'}
         </button>
         <button type="button" onClick={() => setLayout((l) => (l === 'faithful' ? 'compact' : 'faithful'))}>
           Keys: {layout}

@@ -94,6 +94,14 @@
   grid-template-rows: repeat(25, var(--vtx-cell-h));
 }
 
+/* renderer="canvas": one canvas pixel per dot, scaled up without blur. */
+.vtx-canvas {
+  display: block;
+  width: calc(var(--vtx-px) * 320);
+  height: calc(var(--vtx-px) * 250);
+  image-rendering: pixelated;
+}
+
 .vtx-cell {
   position: relative;
   display: block;

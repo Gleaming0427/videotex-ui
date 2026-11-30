@@ -89,10 +89,19 @@ Attributes: `fg` and `bg` (0 to 7 or `'black'`, `'red'`, `'green'`, `'yellow'`, 
 | `revealKey` | | When set, only a new key starts a progressive display; other page changes (a typed character, a message) show at once |
 | `scale` | `'auto'` | Size of one screen dot in CSS pixels; `'auto'` picks the largest whole number that fits, so pixels stay sharp |
 | `blink` | `true` | Enables blinking |
+| `renderer` | `'dom'` | `'dom'` draws the cells as HTML elements; `'canvas'` draws the exact 320 × 250 dots in a canvas, scaled up without blur |
 | `onRevealEnd` | | Called when the progressive display ends |
 | `children` | | Components placed on the grid (see below) |
 
 Screen readers read the text of the page; the grid itself is hidden from them. `prefers-reduced-motion` turns off blinking, flicker and progressive display.
+
+Both renderers draw the same picture, dot for dot, and support progressive display and blinking. Differences: with `'canvas'`, characters missing from the Videotex UI font are blank, except accented letters, which lose their accent (the DOM falls back to a system font), and the CRT effect adds no glow around characters. To get the picture yourself:
+
+| Function | Where | What it does |
+| --- | --- | --- |
+| `renderPage(page, { palette, scale, blinkOn, visible })` | anywhere | The page as RGBA pixels, `scale` pixels per dot |
+| `pageToPng(page, { palette, scale })` | browser | A PNG `Blob` of the page (2 pixels per dot by default) |
+| `drawPage(canvas, page, options)` | browser | Draws the page in your own canvas, one pixel per dot |
 
 ### Components on the screen, or on their own
 

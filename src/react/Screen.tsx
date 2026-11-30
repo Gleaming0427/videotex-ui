@@ -11,12 +11,14 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { COLS, SCREEN_WIDTH } from '../core/grid';
+import { COLS, SCREEN_HEIGHT, SCREEN_WIDTH } from '../core/grid';
 import { pageToPlainText, type Page } from '../core/page';
 import type { PaletteName } from '../core/palette';
-import { revealSchedule } from '../core/reveal';
+import { hasBlinking } from '../core/render';
+import { revealSchedule, type RevealSchedule } from '../core/reveal';
 import { CellView, ScreenContext } from './cells';
 import { cx } from './cx';
+import { drawPage } from './pageCanvas';
 
 export interface ScreenProps extends HTMLAttributes<HTMLElement> {
   /** The page to show, usually made with `PageBuilder`. */
@@ -44,6 +46,11 @@ export interface ScreenProps extends HTMLAttributes<HTMLElement> {
   scale?: 'auto' | number;
   /** Lets blinking characters blink. Default: true. */
   blink?: boolean;
+  /**
+   * 'dom' (default) draws the cells as HTML elements. 'canvas' draws the exact 320 × 250 dots in a canvas,
+   * scaled up without blur: the same picture, as a single image (the CRT effect has no glow on characters).
+   */
+  renderer?: 'dom' | 'canvas';
   /** Called when a progressive display ends. */
   onRevealEnd?: () => void;
 }
@@ -66,6 +73,54 @@ function pageId(page: Page): number {
 
 function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Draws the page in the canvas: progressively while `schedule` is set, then with blinking. */
+function useCanvasPage(
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  enabled: boolean,
+  page: Page,
+  palette: PaletteName,
+  schedule: RevealSchedule | null,
+  blink: boolean,
+): void {
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!enabled || !canvas) return;
+    const reduced = prefersReducedMotion();
+    let frame = 0;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    if (schedule && !reduced) {
+      // Same timing as the DOM grid: a cell shows once its delay has passed.
+      const start = performance.now();
+      let shown = -1;
+      const step = () => {
+        const elapsed = performance.now() - start;
+        let count = Math.max(shown, 0);
+        while (count < schedule.delays.length && schedule.delays[count]! <= elapsed) count++;
+        if (count !== shown) {
+          shown = count;
+          drawPage(canvas, page, { palette, visible: (index) => index < count });
+        }
+        if (count < schedule.delays.length) frame = requestAnimationFrame(step);
+      };
+      step();
+    } else {
+      drawPage(canvas, page, { palette });
+      if (blink && !reduced && hasBlinking(page)) {
+        // Half a period on, half off, like the vtx-blink animation.
+        let on = true;
+        timer = setInterval(() => {
+          on = !on;
+          drawPage(canvas, page, { palette, blinkOn: on });
+        }, 1000);
+      }
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(timer);
+    };
+  }, [canvasRef, enabled, page, palette, schedule, blink]);
 }
 
 function useAutoScale(ref: RefObject<HTMLElement | null>, enabled: boolean, dotsWide: number): number {
@@ -103,6 +158,7 @@ export function Screen({
   revealKey,
   scale = 'auto',
   blink = true,
+  renderer = 'dom',
   onRevealEnd,
   children,
   className,
@@ -143,15 +199,21 @@ export function Screen({
     return () => clearTimeout(timer);
   }, [token, revealing]);
 
+  const onCanvas = renderer === 'canvas';
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useCanvasPage(canvasRef, onCanvas, page, palette, schedule, blink);
+
   const cells = useMemo(
     () =>
-      page.cells.flatMap((row, r) =>
-        row.map((cell, c) => {
-          const index = r * COLS + c;
-          return <CellView key={index} cell={cell} delay={schedule?.delays[index]} />;
-        }),
-      ),
-    [page, schedule],
+      onCanvas
+        ? null
+        : page.cells.flatMap((row, r) =>
+            row.map((cell, c) => {
+              const index = r * COLS + c;
+              return <CellView key={index} cell={cell} delay={schedule?.delays[index]} />;
+            }),
+          ),
+    [onCanvas, page, schedule],
   );
 
   const vars = { '--vtx-px': `${dot}px`, '--vtx-border': border } as CSSProperties;
@@ -178,10 +240,14 @@ export function Screen({
         ))}
       </div>
       <div className="vtx-display">
-        {/* A new token remounts the grid, which restarts the reveal animations. */}
-        <div className="vtx-grid" key={token ?? 'static'} aria-hidden="true">
-          {cells}
-        </div>
+        {onCanvas ? (
+          <canvas ref={canvasRef} className="vtx-canvas" width={SCREEN_WIDTH} height={SCREEN_HEIGHT} aria-hidden="true" />
+        ) : (
+          // A new token remounts the grid, which restarts the reveal animations.
+          <div className="vtx-grid" key={token ?? 'static'} aria-hidden="true">
+            {cells}
+          </div>
+        )}
         {children !== undefined && (
           <div className="vtx-layer">
             <ScreenContext.Provider value={context}>{children}</ScreenContext.Provider>

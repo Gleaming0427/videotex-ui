@@ -23,6 +23,19 @@ describe('Screen', () => {
     expect(container.querySelector('.vtx-grid')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('draws the dots in a hidden canvas with renderer="canvas", and keeps the text for screen readers', () => {
+    // jsdom has no 2D canvas: the screen must still render.
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { container, getByText } = render(<Screen page={page} renderer="canvas" />);
+    const canvas = container.querySelector('canvas.vtx-canvas');
+    expect(canvas?.getAttribute('aria-hidden')).toBe('true');
+    expect([canvas?.getAttribute('width'), canvas?.getAttribute('height')]).toEqual(['320', '250']);
+    expect(container.querySelector('.vtx-grid')).toBeNull();
+    expect(getByText('Choice')).toBeTruthy();
+    expect(getContext).toHaveBeenCalledWith('2d');
+    getContext.mockRestore();
+  });
+
   it('exposes the text of the page and an accessible name', () => {
     const { getByRole, getByText } = render(<Screen page={page} aria-label="Home" />);
     expect(getByRole('figure', { name: 'Home' })).toBeTruthy();

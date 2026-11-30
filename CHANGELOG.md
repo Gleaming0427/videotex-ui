@@ -8,6 +8,8 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 
 - Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, covering ASCII, the French accented lowercase letters, œ, Œ and a few signs. It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
+- Canvas renderer: `<Screen renderer="canvas">` draws the exact 320 × 250 dots, scaled up without blur, with progressive display and blinking. It draws the same picture as the DOM screen, dot for dot.
+- `renderPage(page, options)`: the page as RGBA pixels, without a browser. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
 
 ### Changed
 
