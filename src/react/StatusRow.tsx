@@ -54,7 +54,7 @@ export function StatusRow({
       <span className="vtx-sr-only" role="status">
         {message}
       </span>
-      <CellGrid cells={region.cells} />
+      <CellGrid cells={region.cells} origin={region} />
     </div>
   );
 }

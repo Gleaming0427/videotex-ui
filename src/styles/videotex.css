@@ -210,7 +210,13 @@
 }
 
 .vtx-layer > * { pointer-events: auto; }
+
+/* During a progressive display, the components are not usable yet. Their cells (CellGrid with an origin)
+   show in turn, sent with the page; anything else stays hidden until the end. */
 .vtx-revealing .vtx-layer { visibility: hidden; }
+.vtx-revealing .vtx-layer * { pointer-events: none; }
+.vtx-revealing .vtx-layer [data-vtx-timed] { visibility: visible; }
+.vtx-revealing .vtx-layer [data-vtx-timed] > .vtx-cell { animation: vtx-reveal 1ms linear both; }
 
 /* A full-screen subgrid: its children keep screen coordinates (Menu, Frame). */
 .vtx-layer .vtx-sublayer {

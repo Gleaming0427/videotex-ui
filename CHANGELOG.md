@@ -15,6 +15,7 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 
 ### Changed
 
+- During a progressive display, the components on a screen (`Title`, `StatusRow`, `Menu`, `InputField`, `Frame`, `Mosaic`) are sent with the page: their characters count in the line time and show in turn, instead of all at once at the end. They can be used once the display has ended, as before.
 - `--vtx-font-scale` and `--vtx-font-stretch` default to 1, as the font is drawn for the cell (VT323 needed 1.35 and 1.4).
 - Components used on their own default to 20px (`--vtx-ui-size`, was 24px), so one dot of the font is 2 pixels. Titles lose their extra letter spacing.
 - The package license is `MIT AND OFL-1.1`: MIT for the code, OFL for the font.

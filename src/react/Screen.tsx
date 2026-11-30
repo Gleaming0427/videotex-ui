@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -11,12 +12,13 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import type { Cell } from '../core/cell';
 import { COLS, SCREEN_HEIGHT, SCREEN_WIDTH } from '../core/grid';
 import { pageToPlainText, type Page } from '../core/page';
 import type { PaletteName } from '../core/palette';
 import { hasBlinking } from '../core/render';
 import { revealSchedule, type RevealSchedule } from '../core/reveal';
-import { CellView, ScreenContext } from './cells';
+import { CellView, ScreenContext, type ScreenLayer } from './cells';
 import { cx } from './cx';
 import { drawPage } from './pageCanvas';
 
@@ -25,7 +27,7 @@ export interface ScreenProps extends HTMLAttributes<HTMLElement> {
   page: Page;
   /**
    * Components placed on the grid, such as `Title`, `Menu` or `InputField` with `row` and `col`.
-   * They are hidden while the page is drawn progressively.
+   * During a progressive display, their characters are sent with the page: each one shows at its turn.
    */
   children?: ReactNode;
   /** Color Minitel or monochrome Minitel (8 greys). Default: 'color'. */
@@ -73,6 +75,37 @@ function pageId(page: Page): number {
 
 function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+const CELL_KEYS = ['set', 'char', 'mask', 'fg', 'bg', 'blink', 'inverse', 'underline', 'size', 'covered'] as const;
+
+function sameCell(a: Cell | null, b: Cell | null): boolean {
+  return a === b || (!!a && !!b && CELL_KEYS.every((key) => a[key] === b[key]));
+}
+
+/** Layers are compared by value: components may build new cells at each render. */
+function sameLayer(a: ScreenLayer, b: ScreenLayer): boolean {
+  if (a.top !== b.top || a.left !== b.left) return false;
+  if (a.cells === b.cells) return true;
+  return (
+    a.cells.length === b.cells.length &&
+    a.cells.every((row, r) => row.length === b.cells[r]!.length && row.every((cell, c) => sameCell(cell, b.cells[r]![c] ?? null)))
+  );
+}
+
+/** The page with the cells of the components over it: what the line sends. */
+function withLayers(page: Page, layers: ReadonlyMap<string, ScreenLayer>): Page {
+  if (layers.size === 0) return page;
+  const rows = page.cells.map((row) => row.slice());
+  for (const { top, left, cells } of layers.values()) {
+    cells.forEach((line, r) => {
+      const row = rows[top + r];
+      line.forEach((cell, c) => {
+        if (cell && row && left + c >= 0 && left + c < COLS) row[left + c] = cell;
+      });
+    });
+  }
+  return { cells: rows };
 }
 
 /** Draws the page in the canvas: progressively while `schedule` is set, then with blinking. */
@@ -175,29 +208,48 @@ export function Screen({
   const token = baud ? `${revealKey === undefined ? `page:${pageId(page)}` : `key:${String(revealKey)}`}@${baud}` : null;
   const [finished, setFinished] = useState<string | null>(null);
   const revealing = token !== null && finished !== token;
+
+  // Cells drawn by the components on the screen (CellGrid with an origin), sent with the page.
+  const [layers, setLayers] = useState<ReadonlyMap<string, ScreenLayer>>(() => new Map());
+  const register = useCallback((id: string, layer: ScreenLayer | null) => {
+    setLayers((current) => {
+      const old = current.get(id);
+      if (layer === null ? !old : old && sameLayer(old, layer)) return current;
+      const next = new Map(current);
+      if (layer === null) next.delete(id);
+      else next.set(id, layer);
+      return next;
+    });
+  }, []);
   const schedule = useMemo(
-    () => (revealing && baud ? revealSchedule(page, baud) : null),
-    [page, baud, revealing],
+    () => (revealing && baud ? revealSchedule(withLayers(page, layers), baud) : null),
+    [page, layers, baud, revealing],
+  );
+  const delayAt = useCallback(
+    (row: number, col: number) => (col >= 0 && col < COLS ? schedule?.delays[row * COLS + col] : undefined),
+    [schedule],
   );
   const lines = useMemo(() => pageToPlainText(page), [page]);
 
   const onRevealEndRef = useRef(onRevealEnd);
-  const durationRef = useRef(0);
   useEffect(() => {
     onRevealEndRef.current = onRevealEnd;
-    durationRef.current = schedule?.duration ?? 0;
   });
+  // The duration can grow once the components have registered their cells: the end is counted from the start.
+  const duration = schedule?.duration ?? 0;
+  const startRef = useRef<{ token: string | null; at: number }>({ token: null, at: 0 });
   useEffect(() => {
     if (!revealing || token === null) return;
+    if (startRef.current.token !== token) startRef.current = { token, at: Date.now() };
     const timer = setTimeout(
       () => {
         setFinished(token);
         onRevealEndRef.current?.();
       },
-      prefersReducedMotion() ? 0 : durationRef.current,
+      prefersReducedMotion() ? 0 : Math.max(0, startRef.current.at + duration - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [token, revealing]);
+  }, [token, revealing, duration]);
 
   const onCanvas = renderer === 'canvas';
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -217,7 +269,10 @@ export function Screen({
   );
 
   const vars = { '--vtx-px': `${dot}px`, '--vtx-border': border } as CSSProperties;
-  const context = useMemo(() => ({ revealing: schedule !== null, palette }), [schedule, palette]);
+  const context = useMemo(
+    () => ({ revealing: schedule !== null, palette, register, delayAt, revealId: token }),
+    [schedule, palette, register, delayAt, token],
+  );
 
   return (
     <figure

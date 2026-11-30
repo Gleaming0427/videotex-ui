@@ -107,7 +107,7 @@ Both renderers draw the same picture, dot for dot, and support progressive displ
 
 `Title`, `StatusRow`, `Menu`, `InputField`, `Frame` and `Mosaic` work in two ways:
 
-- **On a screen** (faithful mode): as children of `Screen`, placed with `row` and `col`. They are drawn with the same cells as the page, over it, and stay real headings, lists, buttons and inputs for keyboards and screen readers. They appear once a progressive display has ended.
+- **On a screen** (faithful mode): as children of `Screen`, placed with `row` and `col`. They are drawn with the same cells as the page, over it, and stay real headings, lists, buttons and inputs for keyboards and screen readers. During a progressive display, their characters are sent with the page, in reading order, and show in turn; they can be used once it has ended.
 - **On their own** (modern mode): anywhere in a page, with the Videotex font and colors, following the page layout.
 
 ```tsx

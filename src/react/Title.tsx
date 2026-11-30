@@ -68,7 +68,7 @@ export function Title({
   return (
     <Heading className={className} style={{ ...gridArea(region.top, region.left, height, width), ...style }} {...rest}>
       <span className="vtx-sr-only">{children}</span>
-      <CellGrid cells={region.cells} />
+      <CellGrid cells={region.cells} origin={region} />
     </Heading>
   );
 }

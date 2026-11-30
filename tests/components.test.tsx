@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PageBuilder } from '../src/core/builder';
 import { createPage } from '../src/core/page';
 import { Frame } from '../src/react/Frame';
 import { FunctionKeys } from '../src/react/FunctionKeys';
@@ -19,6 +20,38 @@ const page = createPage();
 const onScreen = (ui: React.ReactNode) => render(<Screen page={page}>{ui}</Screen>);
 
 describe('Screen layer', () => {
+  it('sends the characters of the components with the page during a progressive display', () => {
+    vi.useFakeTimers();
+    const onRevealEnd = vi.fn();
+    // At 1200 baud a character takes 10 bits: 8.33 ms. Sent in reading order: A, B (title, row 3), then X, Y (page, row 5).
+    const background = new PageBuilder().moveTo(5, 0).print('XY').build();
+    const { container } = render(
+      <Screen page={background} baud={1200} onRevealEnd={onRevealEnd}>
+        <Title row={3} col={2} size="normal">
+          AB
+        </Title>
+      </Screen>,
+    );
+    const ms = (element: Element | undefined) => parseFloat((element as HTMLElement).style.animationDelay);
+    const title = [...container.querySelectorAll('[data-vtx-timed] > .vtx-cell')];
+    const grid = [...container.querySelectorAll('.vtx-grid > .vtx-cell')];
+    expect(title.map(ms).map(Math.round)).toEqual([8, 17]);
+    expect([grid[5 * 40], grid[5 * 40 + 1]].map(ms).map(Math.round)).toEqual([25, 33]);
+    // The display lasts for the 4 characters, not only the 2 of the page.
+    act(() => vi.advanceTimersByTime(20));
+    expect(onRevealEnd).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(20));
+    expect(onRevealEnd).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
+  it('gives no delays to the components when the page shows at once', () => {
+    const { container } = onScreen(<Title row={3} col={2}>AB</Title>);
+    const cells = [...container.querySelectorAll<HTMLElement>('[data-vtx-timed] > .vtx-cell')];
+    expect(cells.length).toBeGreaterThan(0);
+    expect(cells.every((cell) => cell.style.animationDelay === '')).toBe(true);
+  });
+
   it('places children on the grid, outside the hidden cell grid', () => {
     const { container, getByRole } = onScreen(<Title row={3} col={2}>HELLO</Title>);
     const heading = getByRole('heading', { name: 'HELLO' });

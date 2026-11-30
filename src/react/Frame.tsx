@@ -65,6 +65,7 @@ export function Frame({
     <section aria-label={title} className={cx('vtx-sublayer', className)} style={style} {...rest}>
       <CellGrid
         cells={region.cells}
+        origin={region}
         style={gridArea(region.top, region.left, region.cells.length, region.cells[0]?.length ?? 0)}
       />
       {children}
