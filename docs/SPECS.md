@@ -5,7 +5,7 @@ Every technical value used by the core (`src/core`) and the components, with its
 ## Sources
 
 - **[STUM]** *Spécifications techniques d'utilisation du Minitel 1B*, Direction générale des Télécommunications, approved on 21 November 1986. Copy on the Internet Archive: [item page](https://archive.org/details/specifications-techniques-utilisation-minitel-1b), [OCR text](https://archive.org/stream/minitel-stum1b/minitel-stum1b_djvu.txt). References below are "part, chapter, section" of that document. Tables and figures are images: they were read on the scanned PDF of the same item ("…Minitel 1B_text.pdf", 4.4 MB), which is not kept in this repository.
-- **[STUM web]** [STUM1B online transcription](https://jbellue.github.io/stum1b/) by jbellue. Derived from the STUM, used to cross-read it, not as an independent source.
+- **[STUM web]** [STUM1B online transcription](https://jbellue.github.io/stum1b/) by jbellue. Derived from the STUM, used to cross-read it, not as an independent source. Its drawings of the C0 and C1, G0, G1 and G2 tables (in its [repository](https://github.com/jbellue/stum1b), `img/p92`, `p100`, `p101`, `p103`) were used for the stream codes of step 14.
 - **[Wikipédia]** [« Minitel »](https://fr.wikipedia.org/wiki/Minitel), French Wikipedia.
 - **[Minitel1B_Hard]** [eserandour/Minitel1B_Hard](https://github.com/eserandour/Minitel1B_Hard), an Arduino library that drives real Minitel 1B terminals (`graphic()` function).
 
@@ -28,7 +28,8 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 | --- | --- | --- | --- | --- |
 | Cell division | 6 blocks, 2 columns × 3 rows | `mosaic.ts` | STUM 1-3 §2.3.2 (6 blocks; 2 × 3 follows from the disjoint bars); Wikipédia (2 × 3) | Verified |
 | Block heights | 3, 4 and 3 dots | `mosaic.ts` | STUM 1-3 §2.3.2: no figures in the text, but the drawing of a mosaic has rows in a 3 : 4 : 3 ratio | Verified on the drawing |
-| Switching sets | SO selects G1 for the codes of columns 2 to 7, SI returns to G0 | (step 14) | STUM 2-2 §1.2.3.3 | Verified |
+| Switching sets | SO selects G1 for the codes of columns 2 to 7, SI returns to G0 | `videotex.ts` | STUM 2-2 §1.2.3.3 | Verified |
+| Columns 4 and 5 of G1 | Blank, except the full block at 0x5F | `videotex.ts` | STUM 2-2, schéma 2.6 (document page 101, transcription drawing) | Verified |
 | Bit of each block | Bits 0 to 4 then bit 6, in reading order: 0x21 top left, 0x22 top right, 0x24 middle left, 0x28 middle right, 0x30 bottom left, 0x60 bottom right | `mosaic.ts` | STUM 2-2, schéma 2.6 (G1 table, document page 101); Minitel1B_Hard `graphic()` | Verified |
 | Full block | 0x5F; 0x7F (DEL) is not a mosaic | `mosaic.ts` | STUM 2-2, schéma 2.6; Minitel1B_Hard | Verified (fixed on 2026-11-27: was 0x7F) |
 | Disjoint mode | Selected by the underline (lignage) attribute on mosaic characters; 2 vertical bars of background on the left of each column and 3 horizontal bars at the bottom of each row, about 1 dot wide | `builder.ts`, `mosaicStyle.ts` | STUM 1-3 §2.3.2 (text and drawing); 2-2 §1.2.4.1 | Verified (fixed on 2026-11-27: the vertical bars were on the right) |
@@ -46,20 +47,34 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 | Topic | Value in the code | Where | Source | Status |
 | --- | --- | --- | --- | --- |
 | Character attributes | Foreground color, blinking, height, width, inverse; on mosaics also background color and disjoint | `cell.ts` | STUM 2-2 §1.1.3 | Verified |
-| Zone attributes | Background color (text), masking, underline (text), set by delimiters | `cell.ts` | STUM 2-2 §1.1.3 | Simplified: every cell carries its own attributes (see below) |
+| Zone attributes | Background color (text), masking, underline (text), set by delimiters: the first space after a zone attribute, or a mosaic for the background; a delimiter shows as a space, never underlined or blinking | `videotex.ts`; `cell.ts` | STUM 2-2 §1.1.3, §1.2.4.3 | Verified in `decodeVideotex` and `encodeVideotex`. Simplified in `PageBuilder`: every cell carries its own attributes (see below) |
 | On mosaics | No size, no inverse; blinking applies; underline means disjoint | `builder.ts` | STUM 2-2 §1.2.4.1 | Verified |
 | Double height | The character is drawn from the bottom: it sits on the cursor row and covers the row above | `builder.ts` | STUM 2-2 §1.2.4.2 | Verified |
 | Rows 0 and 1 | Double height and double size are ignored there; double width is not | `builder.ts` | STUM 2-2 §1.2.4.2 | Verified (fixed on 2026-11-27: double size became double width) |
 | Column 40 | Double width is drawn at normal width | `builder.ts` | STUM 2-2 §1.2.5.3 | Verified (fixed on 2026-11-27: the character wrapped) |
 | Blinking | About 0.5 Hz | `videotex.css` | STUM 2-2 §1.1.2 | Verified (fixed on 2026-11-27: was 1 Hz) |
-| Masking | Hides zones until revealed | — | STUM 2-2 §1.2.4.4 | Not implemented |
+| Masking | Masked zones show their background until ESC 0x23 0x20 0x5F reveals the whole screen (ESC 0x23 0x20 0x58 masks it again) | `videotex.ts` | STUM 2-2 §1.2.4.4 | Verified in `decodeVideotex`; a page keeps only what is shown |
 
 ## Characters
 
 | Topic | Value in the code | Where | Source | Status |
 | --- | --- | --- | --- | --- |
 | Accents | 15 lowercase accented letters: à è ù é â ê î ô û ä ë ï ö ü ç; no accented capitals in the usual set; œ and Œ through SS2 | (not checked by `PageBuilder`) | STUM 2-2 §1.2.3.2; 1-3 §2.3.1 | Verified. The demo writes capitals without accents |
-| Accent coding | SS2 (1/9), accent from G2 column 4, then the letter: é = 1/9 4/2 6/5 | (step 14) | STUM 2-2 §1.2.3.2 | Verified |
+| Accent coding | SS2 (1/9), accent from G2 column 4, then the letter: é = 1/9 4/2 6/5; an accent on a letter without an accented form shows the letter alone | `videotex.ts` | STUM 2-2 §1.2.3.2 | Verified |
+| G2 symbols | SS2 then 0x23 £, 0x24 $, 0x26 #, 0x27 §, 0x2C ←, 0x2D ↑, 0x2E →, 0x2F ↓, 0x30 °, 0x31 ±, 0x38 ÷, 0x3C ¼, 0x3D ½, 0x3E ¾, 0x6A Œ, 0x7A œ, 0x7B ß; any other G2 code shows a low bar | `videotex.ts` | STUM 2-2 §1.2.3.2 and §1.2.3.4, schéma 2.8 (document page 103, transcription drawing); Minitel1B_Hard | Verified |
+| G0 differences | 0x5E is an up arrow; 0x60 and 0x7E are horizontal lines, 0x7B, 0x7C and 0x7D vertical lines at a quarter, half and three quarters of the cell | `videotex.ts`, `font.ts` | STUM 2-2, schéma 2.5 (document page 100, transcription drawing); STUM 2-2, mixed mode, characters of row 00 (0x7D is the right vertical bar, 0x7C the middle one) | Verified on the drawing. Our choices: the Unicode characters (↑ ─ ‾ ▏ │ ▕) and the exact dots of the lines |
+
+## Streams
+
+| Topic | Value in the code | Where | Source | Status |
+| --- | --- | --- | --- | --- |
+| Attribute codes | ESC then 0x40–0x47 foreground, 0x50–0x57 background, 0x48 blinking, 0x49 steady, 0x4C–0x4F sizes, 0x58 mask, 0x5F unmask, 0x59 and 0x5A end and start of lining, 0x5C normal, 0x5D inverse | `videotex.ts` | STUM 2-2 §1.2.4, schéma 2.4 (C1 table, document page 92); Minitel1B_Hard | Verified |
+| Cursor | US then 0x40 + row and 0x40 + column (US 0x45 0x59 is row 5, column 25); CSI row ; column H; BS, HT, LF, VT, CR; CSI A, B, C, D, J, K, P, @, M, L | `videotex.ts` | STUM 2-2 §1.2.5 | Verified |
+| Separators | US, RS and FF go back to G0, white on black, normal size; FF clears rows 1 to 24 with black mosaics | `videotex.ts` | STUM 2-2 §1.2.5.2-3 | Verified |
+| Row 0 | Reached only with US 0x40; LF goes back to the earlier position with the earlier attributes | `videotex.ts` | STUM 2-2 §1.2.5.3 | Verified |
+| Repetition | REP then 0x40 + n repeats the last character n times, with the current attributes | `videotex.ts` | STUM 2-2 §1.2.6.1 | Verified |
+| Filtering | NUL ignored everywhere; protocol sequences (ESC 0x39, 0x3A, 0x3B and their 1 to 3 bytes) and SEP X skipped; a C0 code inside a sequence ends it and is handled | `videotex.ts` | STUM 2-2 §1.2.7-8; 2-6 (Protocol language) | Verified |
+| Scrolling | Page mode only: past row 24, writing goes back to row 1 | `videotex.ts` | STUM 2-2 §1.2.5.3 | Simplified: scroll mode is not decoded |
 
 ## Function keys
 
@@ -80,8 +95,8 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 
 ## Known simplifications
 
-- **Parallel attributes**: each cell carries its own colors and attributes. A Minitel uses zone attributes for the background, underline and masking, which change on a delimiter. The strict faithful mode comes with the stream decoder ([step 14](https://github.com/Gleaming0427/videotex-ui/issues/14)).
-- **Overlapping double sizes**: writing over part of a double-size character does not clear its other parts.
+- **Parallel attributes**: in a `Page`, each cell carries its own colors and attributes. A Minitel uses zone attributes for the background, underline and masking, which change on a delimiter. The stream decoder applies them strictly, then stores the result in the cells; the encoder writes the delimiters back ([step 14](https://github.com/Gleaming0427/videotex-ui/issues/14)). `PageBuilder` does not enforce them, so a page can have what a Minitel cannot show (a background change on text with no space before it): `videotexMismatches` lists those cells.
+- **Overlapping double sizes**: writing over part of a double-size character does not clear its other parts. Pages where double-size characters overlap may not re-encode exactly.
 - **Font**: Videotex UI (`font.ts`) follows the STUM's 5 × 7 glyph in an 8 × 10 cell ([step 12](https://github.com/Gleaming0427/videotex-ui/issues/12)). Our choices: the glyph shapes, drawn for the project and not taken from a terminal's character generator; the glyph in columns 1 to 5 of the cell, the baseline under row 7, descenders on rows 8 and 9, accents on rows 0 and 1. Characters outside the font fall back to the system's monospace font.
 
 ## Still open

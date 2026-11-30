@@ -10,6 +10,8 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
 - Canvas renderer: `<Screen renderer="canvas">` draws the exact 320 × 250 dots, scaled up without blur, with progressive display and blinking. It draws the same picture as the DOM screen, dot for dot.
 - `renderPage(page, options)`: the page as RGBA pixels, without a browser. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
+- Videotex streams (.vdt): `decodeVideotex(stream)` draws a stream like a Minitel 1B, zone attributes and delimiters included; `encodeVideotex(page)` writes a page as a stream; `videotexMismatches(page)` lists the cells a Minitel cannot show exactly.
+- Font: §, ß and the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕).
 
 ### Changed
 

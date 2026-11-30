@@ -3,7 +3,8 @@
 // A glyph is 5 × 7 dots in an 8 × 10 cell, as on a Minitel 1B in 40-column mode (STUM 1B, part 1,
 // ch. 3, §2.2.2). The shapes were drawn for this project, not copied from a terminal.
 // Glyphs sit in columns 1 to 5 of the cell; capitals use rows 1 to 7, the baseline is under row 7,
-// descenders use rows 8 and 9, and accents use rows 0 and 1.
+// descenders use rows 8 and 9, and accents use rows 0 and 1. The line drawing characters of the
+// Minitel cross the whole cell.
 //
 // The glyphs in this file are licensed under the SIL Open Font License 1.1 (see OFL.txt).
 // scripts/font.mjs turns them into the WOFF2 font embedded in videotex.css. It reads this file
@@ -19,8 +20,9 @@ const CELL_DOTS = 8;
 const GLYPH_LEFT = 1;
 
 const _ = '.....';
+const F_ = '........';
 
-/** Rows 0 to 9 of each glyph, 5 dots wide: # is lit. */
+/** Rows 0 to 9 of each glyph, 5 dots wide (columns 1 to 5) or 8 dots wide (the whole cell): # is lit. */
 const BASE: readonly (readonly [string, readonly string[]])[] = [
   [' ', [_, _, _, _, _, _, _, _, _, _]],
   ['!', [_, '..#..', '..#..', '..#..', '..#..', '..#..', _, '..#..', _, _]],
@@ -135,6 +137,15 @@ const BASE: readonly (readonly [string, readonly string[]])[] = [
   ['↓', [_, '..#..', '..#..', '..#..', '..#..', '#.#.#', '.###.', '..#..', _, _]],
   ['œ', [_, _, _, '.#.#.', '#.#.#', '#.###', '#.#..', '.#.##', _, _]],
   ['Œ', [_, '.####', '#.#..', '#.#..', '#.###', '#.#..', '#.#..', '.####', _, _]],
+  ['§', [_, '.###.', '#....', '.###.', '#...#', '.###.', '....#', '.###.', _, _]],
+  ['ß', [_, '.##..', '#..#.', '#..#.', '#.##.', '#...#', '#...#', '#.##.', _, _]],
+  // Line drawing of the Minitel G0 set (codes 0x60 and 0x7B to 0x7E, STUM 1B, schéma 2.5). These rows are
+  // 8 dots wide: the lines cross the whole cell, so they join from one cell to the next.
+  ['‾', [F_, F_, '########', F_, F_, F_, F_, F_, F_, F_]],
+  ['─', [F_, F_, F_, F_, '########', F_, F_, F_, F_, F_]],
+  ['│', Array(10).fill('...#....')],
+  ['▏', Array(10).fill('.#......')],
+  ['▕', Array(10).fill('.....#..')],
 ];
 
 /** Rows 0 and 1 of the accents (STUM 1B: the 15 accented lowercase letters). */
@@ -194,9 +205,10 @@ export function glyphBitmap(char: string): readonly number[] | undefined {
   if (!rows) return undefined;
   const bitmap = Object.freeze(
     rows.map((row) => {
+      const left = row.length === CELL_DOTS ? 0 : GLYPH_LEFT;
       let bits = 0;
       for (let col = 0; col < row.length; col++) {
-        if (row[col] === '#') bits |= 1 << (CELL_DOTS - 1 - GLYPH_LEFT - col);
+        if (row[col] === '#') bits |= 1 << (CELL_DOTS - 1 - left - col);
       }
       return bits;
     }),

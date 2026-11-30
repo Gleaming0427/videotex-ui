@@ -228,6 +228,29 @@ export function NotFound() {
 }
 ```
 
+### Videotex streams (.vdt)
+
+A `.vdt` file holds the bytes a Minitel receives: cursor moves, attributes, characters.
+
+```tsx
+import { decodeVideotex, encodeVideotex, videotexMismatches } from 'videotex-ui';
+
+// Show a .vdt file
+const page = decodeVideotex(new Uint8Array(await file.arrayBuffer()));
+<Screen page={page} />;
+
+// Save a page as a .vdt file
+const blob = new Blob([encodeVideotex(page)], { type: 'application/octet-stream' });
+```
+
+| Function | What it does |
+| --- | --- |
+| `decodeVideotex(stream)` | Draws a stream like a Minitel 1B in Videotex mode: positioning (US, CSI), attributes, repetition (REP), the G0, G1 and G2 sets, row 0, erasing, masking. A string is read as one byte per character |
+| `encodeVideotex(page)` | Writes a page as a stream: FF, then each row with its attributes, REP for repeats |
+| `videotexMismatches(page)` | The cells a Minitel cannot show exactly |
+
+On a Minitel, the background of text, its underline and masking are zone attributes: they change on a delimiter, the first space after the attribute or a mosaic, and a delimiter is never underlined. `decodeVideotex` follows these rules. `PageBuilder` gives each cell its own attributes, so a page can ask for what a Minitel cannot do, such as a new background starting on a letter at the left edge. `encodeVideotex` then gets as close as it can, and `videotexMismatches` lists the cells that differ. Characters outside the Minitel's sets become a low bar. Not supported: scroll mode, and double-size characters that overlap each other.
+
 ## Development
 
 ```bash

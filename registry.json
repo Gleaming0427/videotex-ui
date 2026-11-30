@@ -100,6 +100,11 @@
           "target": "@components/videotex/core/reveal.ts"
         },
         {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
@@ -192,6 +197,11 @@
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
         },
         {
           "path": "src/styles/videotex.css",
@@ -298,6 +308,11 @@
           "target": "@components/videotex/core/reveal.ts"
         },
         {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
@@ -400,6 +415,11 @@
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
         },
         {
           "path": "src/styles/videotex.css",
@@ -506,6 +526,11 @@
           "target": "@components/videotex/core/reveal.ts"
         },
         {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
@@ -610,6 +635,11 @@
           "target": "@components/videotex/core/reveal.ts"
         },
         {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
@@ -712,6 +742,11 @@
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
         },
         {
           "path": "src/styles/videotex.css",
@@ -821,6 +856,11 @@
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
         },
         {
           "path": "src/styles/videotex.css",
@@ -970,6 +1010,11 @@
           "path": "src/core/reveal.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
         },
         {
           "path": "src/styles/videotex.css",
