@@ -8,3 +8,4 @@ export * from './reveal';
 export * from './keys';
 export * from './regions';
 export * from './image';
+export * from './font';

@@ -13,6 +13,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const STYLESHEET = 'src/styles/videotex.css';
+/** The stylesheet embeds the Videotex UI font: its license travels with it. */
+const FONT_LICENSE = 'OFL.txt';
 const TARGET_DIR = '@components/videotex';
 
 const COMPONENTS = [
@@ -51,12 +53,13 @@ function closure(entries) {
 }
 
 function registryFile(path) {
+  if (path === FONT_LICENSE) return { path, type: 'registry:file', target: `${TARGET_DIR}/${FONT_LICENSE}` };
   const target = `${TARGET_DIR}/${relative('src', path).replace(/^styles\//, '')}`;
   const type = path.endsWith('.css') ? 'registry:file' : path.startsWith('src/core/') ? 'registry:lib' : 'registry:ui';
   return { path, type, target };
 }
 
-/** Entries first, then the other React files, then the core, then the stylesheet. */
+/** Entries first, then the other React files, then the core, then the stylesheet and the font license. */
 function item(name, title, description, entries) {
   const group = (path) => (path.startsWith('src/react/') ? 0 : 1);
   const others = closure([...entries, 'src/core/index.ts'])
@@ -67,8 +70,8 @@ function item(name, title, description, entries) {
     type: 'registry:ui',
     title,
     description,
-    files: [...entries, ...others, STYLESHEET].map(registryFile),
-    docs: 'Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too.',
+    files: [...entries, ...others, STYLESHEET, FONT_LICENSE].map(registryFile),
+    docs: 'Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt).',
   };
 }
 

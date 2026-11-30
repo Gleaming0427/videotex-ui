@@ -40,6 +40,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -88,9 +93,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "function-keys",
@@ -119,6 +129,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -167,9 +182,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "title",
@@ -208,6 +228,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -256,9 +281,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "status-row",
@@ -297,6 +327,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -345,9 +380,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "frame",
@@ -386,6 +426,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -434,9 +479,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "input-field",
@@ -475,6 +525,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -523,9 +578,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "menu",
@@ -564,6 +624,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -612,9 +677,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "mosaic",
@@ -658,6 +728,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -706,9 +781,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
       "name": "videotex-ui",
@@ -787,6 +867,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
           "path": "src/core/grid.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/grid.ts"
@@ -835,9 +920,14 @@
           "path": "src/styles/videotex.css",
           "type": "registry:file",
           "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
         }
       ],
-      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. For the VT323 font, install @fontsource/vt323 and import it there too."
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     }
   ]
 }

@@ -60,7 +60,7 @@ export function Home() {
 }
 ```
 
-The VT323 font (SIL Open Font License) is not bundled. Serve it with your site, for example with [`@fontsource/vt323`](https://www.npmjs.com/package/@fontsource/vt323) and `import '@fontsource/vt323'`. Loading it from Google's servers sends your visitors' IP addresses to Google, which a German court has found to breach the GDPR. You can also change `--vtx-font`, then adjust `--vtx-font-scale` and `--vtx-font-stretch`.
+The stylesheet embeds **Videotex UI**, the project's own pixel font: 5 × 7 glyphs drawn for the 8 × 10 cell, so every dot lands on whole pixels. It covers ASCII, the French accented lowercase letters, œ and Œ, and a few signs (« » ° £ € × ÷ ± ← ↑ → ↓); other characters fall back to the system's monospace font. It is served with your site, with no request to another server, and it is under the SIL Open Font License 1.1 ([OFL.txt](OFL.txt)). To use another font, change `--vtx-font`, then adjust `--vtx-font-scale` and `--vtx-font-stretch` (1.35 and 1.4 for VT323). `glyphBitmap(char)` gives the dots of a glyph, for your own renderers.
 
 ### `PageBuilder`
 
@@ -229,6 +229,7 @@ npm run build            # library in dist/
 npm run registry         # rewrites registry.json after a source file is added or moved
 npm run registry:build   # shadcn registry in r/
 npm run check:package    # packs the package and tries it in a throwaway project (types, Node)
+npm run font             # rebuilds the font in videotex.css from src/core/font.ts (Node 22.18 or later)
 npm run record           # GIF and screenshots in docs/media/ (needs Google Chrome and ffmpeg)
 ```
 
@@ -244,4 +245,4 @@ Minitel is a registered trademark of Orange. videotex-ui is an independent proje
 
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT license](LICENSE). The Videotex UI font (the glyphs in `src/core/font.ts` and the font they make) is under the [SIL Open Font License 1.1](OFL.txt).

@@ -10,7 +10,7 @@ This is a record of checks, not legal advice. Before any commercial use, or if a
 | --- | --- | --- |
 | "Minitel" trademark | Two word marks in force in France, owned by Orange, covering software and videotex | Uses the word only to refer to the original terminal, never as a name; trademark notice in the README |
 | "Videotex" and the name `videotex-ui` | A generic term; no mark in force in France or the EU | Keeps the name |
-| Font | VT323 is under the SIL Open Font License 1.1, with no reserved name | Does not bundle it; the demo now serves it itself instead of loading it from Google |
+| Font | Videotex UI, drawn for the project, is under the SIL Open Font License 1.1, with no reserved name; VT323 is no longer used | Embeds it in the stylesheet with its license (`OFL.txt`) in the package and in the shadcn copies |
 | Content | No logo, no page from a real service, no 3615 code | Rules below for the demo, the GIF and the launch |
 | Sounds | No recording in the project | The demo's sounds are synthesized in code |
 
@@ -55,12 +55,14 @@ Other results:
 
 ## 3. Font
 
-**VT323** by Peter Hull: "Copyright 2011, The VT323 Project Authors", under the [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/vt323/OFL.txt). The license declares **no reserved font name**. It allows the font to be used, embedded and redistributed with software, but not sold on its own.
+**Videotex UI**, the project's font since [step 12](https://github.com/Gleaming0427/videotex-ui/issues/12): "Copyright 2026, The videotex-ui Project Authors", under the SIL Open Font License 1.1 ([OFL.txt](../OFL.txt)), with **no reserved font name**. The license allows the font to be used, embedded and redistributed with software, but not sold on its own.
 
-- The package does not include the font. Its stylesheet names "VT323" and falls back to the system's monospace fonts.
-- **The demo loaded VT323 from Google's servers**. It now uses [`@fontsource/vt323`](https://www.npmjs.com/package/@fontsource/vt323) 5.3.0 (OFL 1.1), so the font is served with the demo. Loading a font from Google sends each visitor's IP address to Google. The Munich regional court found this breached the GDPR when done without consent (LG München I, 20 January 2022, 3 O 17493/20).
-- The README and the message shown by the shadcn CLI recommend serving the font yourself.
-- The project's own 8 × 10 font ([step 12](https://github.com/Gleaming0427/videotex-ui/issues/12)) will remove the dependency. Its license is chosen then.
+- **Its own drawing.** The glyphs were drawn for the project on the 5 × 7 matrix of an 8 × 10 cell, a technical fact taken from the STUM. They are not copied from the STUM, from a terminal's character ROM or from another font. Simple 5 × 7 letters look alike from one font to another, because the grid leaves few choices.
+- **Its license travels with it.** The OFL asks that every copy carry the copyright notice and the license. `OFL.txt` is in the npm package, and the shadcn CLI copies it next to the stylesheet. The font's name table also holds the copyright, the license name and its address.
+- **Two licenses in the package.** The code stays under MIT; `package.json` declares `MIT AND OFL-1.1`.
+- **No third-party server.** The font is embedded in the stylesheet as a data URL, so it is served by the site that uses it.
+
+**VT323** (Peter Hull, OFL 1.1) was the font until version 0.1.1, served with the demo through `@fontsource/vt323` rather than from Google's servers: loading a font from Google sends each visitor's IP address to Google, which the Munich regional court found to breach the GDPR when done without consent (LG München I, 20 January 2022, 3 O 17493/20). The demo and the package no longer use it.
 
 ## 4. Content
 
