@@ -154,7 +154,7 @@ export function InputField({
       className={cx('vtx-field-on-screen', className)}
       style={{ ...gridArea(region.top, region.left, 1, region.cells[0]?.length ?? 0), ...style }}
     >
-      <CellGrid cells={region.cells} />
+      <CellGrid cells={region.cells} origin={region} />
       {input}
     </span>
   );

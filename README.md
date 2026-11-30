@@ -89,16 +89,25 @@ Attributes: `fg` and `bg` (0 to 7 or `'black'`, `'red'`, `'green'`, `'yellow'`, 
 | `revealKey` | | When set, only a new key starts a progressive display; other page changes (a typed character, a message) show at once |
 | `scale` | `'auto'` | Size of one screen dot in CSS pixels; `'auto'` picks the largest whole number that fits, so pixels stay sharp |
 | `blink` | `true` | Enables blinking |
+| `renderer` | `'dom'` | `'dom'` draws the cells as HTML elements; `'canvas'` draws the exact 320 × 250 dots in a canvas, scaled up without blur |
 | `onRevealEnd` | | Called when the progressive display ends |
 | `children` | | Components placed on the grid (see below) |
 
 Screen readers read the text of the page; the grid itself is hidden from them. `prefers-reduced-motion` turns off blinking, flicker and progressive display.
 
+Both renderers draw the same picture, dot for dot, and support progressive display and blinking. Differences: with `'canvas'`, characters missing from the Videotex UI font are blank, except accented letters, which lose their accent (the DOM falls back to a system font), and the CRT effect adds no glow around characters. To get the picture yourself:
+
+| Function | Where | What it does |
+| --- | --- | --- |
+| `renderPage(page, { palette, scale, blinkOn, visible })` | anywhere | The page as RGBA pixels, `scale` pixels per dot |
+| `pageToPng(page, { palette, scale })` | browser | A PNG `Blob` of the page (2 pixels per dot by default) |
+| `drawPage(canvas, page, options)` | browser | Draws the page in your own canvas, one pixel per dot |
+
 ### Components on the screen, or on their own
 
 `Title`, `StatusRow`, `Menu`, `InputField`, `Frame` and `Mosaic` work in two ways:
 
-- **On a screen** (faithful mode): as children of `Screen`, placed with `row` and `col`. They are drawn with the same cells as the page, over it, and stay real headings, lists, buttons and inputs for keyboards and screen readers. They appear once a progressive display has ended.
+- **On a screen** (faithful mode): as children of `Screen`, placed with `row` and `col`. They are drawn with the same cells as the page, over it, and stay real headings, lists, buttons and inputs for keyboards and screen readers. During a progressive display, their characters are sent with the page, in reading order, and show in turn; they can be used once it has ended.
 - **On their own** (modern mode): anywhere in a page, with the Videotex font and colors, following the page layout.
 
 ```tsx
@@ -218,6 +227,29 @@ export function NotFound() {
   );
 }
 ```
+
+### Videotex streams (.vdt)
+
+A `.vdt` file holds the bytes a Minitel receives: cursor moves, attributes, characters.
+
+```tsx
+import { decodeVideotex, encodeVideotex, videotexMismatches } from 'videotex-ui';
+
+// Show a .vdt file
+const page = decodeVideotex(new Uint8Array(await file.arrayBuffer()));
+<Screen page={page} />;
+
+// Save a page as a .vdt file
+const blob = new Blob([encodeVideotex(page)], { type: 'application/octet-stream' });
+```
+
+| Function | What it does |
+| --- | --- |
+| `decodeVideotex(stream)` | Draws a stream like a Minitel 1B in Videotex mode: positioning (US, CSI), attributes, repetition (REP), the G0, G1 and G2 sets, row 0, erasing, masking. A string is read as one byte per character |
+| `encodeVideotex(page)` | Writes a page as a stream: FF, then each row with its attributes, REP for repeats |
+| `videotexMismatches(page)` | The cells a Minitel cannot show exactly |
+
+On a Minitel, the background of text, its underline and masking are zone attributes: they change on a delimiter, the first space after the attribute or a mosaic, and a delimiter is never underlined. `decodeVideotex` follows these rules. `PageBuilder` gives each cell its own attributes, so a page can ask for what a Minitel cannot do, such as a new background starting on a letter at the left edge. `encodeVideotex` then gets as close as it can, and `videotexMismatches` lists the cells that differ. Characters outside the Minitel's sets become a low bar. Not supported: scroll mode, and double-size characters that overlap each other.
 
 ## Development
 

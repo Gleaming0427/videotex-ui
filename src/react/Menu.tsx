@@ -115,7 +115,7 @@ export function Menu({
               {region ? (
                 <>
                   <span className="vtx-sr-only">{`${start + i} ${label}`}</span>
-                  <CellGrid cells={region.cells} />
+                  <CellGrid cells={region.cells} origin={region} />
                 </>
               ) : (
                 <>

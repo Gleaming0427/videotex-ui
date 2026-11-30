@@ -8,9 +8,14 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 
 - Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, covering ASCII, the French accented lowercase letters, œ, Œ and a few signs. It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
+- Canvas renderer: `<Screen renderer="canvas">` draws the exact 320 × 250 dots, scaled up without blur, with progressive display and blinking. It draws the same picture as the DOM screen, dot for dot.
+- `renderPage(page, options)`: the page as RGBA pixels, without a browser. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
+- Videotex streams (.vdt): `decodeVideotex(stream)` draws a stream like a Minitel 1B, zone attributes and delimiters included; `encodeVideotex(page)` writes a page as a stream; `videotexMismatches(page)` lists the cells a Minitel cannot show exactly.
+- Font: §, ß and the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕).
 
 ### Changed
 
+- During a progressive display, the components on a screen (`Title`, `StatusRow`, `Menu`, `InputField`, `Frame`, `Mosaic`) are sent with the page: their characters count in the line time and show in turn, instead of all at once at the end. They can be used once the display has ended, as before.
 - `--vtx-font-scale` and `--vtx-font-stretch` default to 1, as the font is drawn for the cell (VT323 needed 1.35 and 1.4).
 - Components used on their own default to 20px (`--vtx-ui-size`, was 24px), so one dot of the font is 2 pixels. Titles lose their extra letter spacing.
 - The package license is `MIT AND OFL-1.1`: MIT for the code, OFL for the font.

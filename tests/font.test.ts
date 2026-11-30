@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { CELL_HEIGHT, CELL_WIDTH, FONT_BASELINE, FONT_CHARACTERS, FONT_FAMILY, glyphBitmap } from '../src/core';
 
 const chars = [...FONT_CHARACTERS];
+/** Line drawing of the Minitel G0 set: the only glyphs wider than 5 dots. */
+const LINES = '‾─│▏▕';
 const bitmap = (char: string) => glyphBitmap(char)!;
 const rowsWithDots = (char: string) => bitmap(char).flatMap((bits, row) => (bits ? [row] : []));
 
@@ -11,15 +13,22 @@ describe('Videotex UI font', () => {
   it('has a glyph of one cell for every character it lists', () => {
     for (const char of chars) {
       expect(bitmap(char)).toHaveLength(CELL_HEIGHT);
+      if (LINES.includes(char)) continue;
       // 5 dots wide, in columns 1 to 5 of the 8-dot cell.
       for (const bits of bitmap(char)) expect(bits & ~0b0111_1100).toBe(0);
     }
     expect(CELL_WIDTH).toBe(8);
   });
 
-  it('covers ASCII, the 15 accented letters of the Minitel, œ and Œ', () => {
+  it('covers ASCII, the 15 accented letters of the Minitel, œ and Œ, and its line drawing', () => {
     for (let code = 0x20; code <= 0x7e; code++) expect(FONT_CHARACTERS).toContain(String.fromCharCode(code));
-    for (const char of 'àèùéâêîôûäëïöüçœŒ') expect(FONT_CHARACTERS).toContain(char);
+    for (const char of `àèùéâêîôûäëïöüçœŒ§ß${LINES}`) expect(FONT_CHARACTERS).toContain(char);
+  });
+
+  it('draws the line characters across the whole cell, so they join', () => {
+    expect(bitmap('─').filter((bits) => bits === 0xff)).toHaveLength(1);
+    expect(bitmap('‾').filter((bits) => bits === 0xff)).toHaveLength(1);
+    for (const char of '│▏▕') expect(new Set(bitmap(char)).size, char).toBe(1);
   });
 
   it('returns undefined for a character it does not draw', () => {

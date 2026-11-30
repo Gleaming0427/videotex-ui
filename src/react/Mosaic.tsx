@@ -110,7 +110,7 @@ export function Mosaic({
         style={{ ...gridArea(region.top, region.left, region.cells.length, region.cells[0]?.length ?? 0), ...style }}
         {...rest}
       >
-        <CellGrid cells={region.cells} />
+        <CellGrid cells={region.cells} origin={region} />
       </span>
     );
   }
