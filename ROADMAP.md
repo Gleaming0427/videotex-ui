@@ -4,7 +4,7 @@ Each step has its own issue with the task list. The step number is also the issu
 
 ## MVP — 14-day test
 
-What the validation test needs: 8 components, demo page, GIF, launch on day 8, measurement on day 14.
+What the validation test needs: 8 components, demo page, GIF.
 
 | Step | Issue | Done when |
 | --- | --- | --- |
@@ -18,7 +18,6 @@ What the validation test needs: 8 components, demo page, GIF, launch on day 8, m
 | 8 | [npm package and shadcn registry](https://github.com/Gleaming0427/videotex-ui/issues/8) | The shadcn install command adds `Screen` to a fresh project. |
 | 9 | [Legal checks](https://github.com/Gleaming0427/videotex-ui/issues/9) | Each point is checked and recorded in `docs/LEGAL.md`. |
 | 10 | [Demo site and GIF](https://github.com/Gleaming0427/videotex-ui/issues/10) | The demo is online and the GIF lasts under 10 seconds. |
-| 11 | [Launch and day-14 measurement](https://github.com/Gleaming0427/videotex-ui/issues/11) | A written decision to continue or stop. |
 
 ## v1
 
@@ -36,4 +35,3 @@ Full fidelity after the test: custom font, Canvas renderer, Videotex streams.
 2. Step 1 in parallel: the verified values correct the core constants.
 3. Steps 5 to 7: the other components.
 4. Steps 8 to 10: package, legal checks, demo.
-5. Step 11: launch (on a Saturday, for r/webdev).
