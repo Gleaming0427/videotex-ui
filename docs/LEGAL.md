@@ -48,7 +48,7 @@ Other results:
 - The README has a **Trademarks** section: Minitel is a trademark of Orange, and the project is independent, not affiliated with Orange, nor sponsored or endorsed by it.
 - The package description says "inspired by French Videotex". `minitel` appears once, as a search keyword that describes the inspiration.
 
-**Wording for the launch** ([step 11](https://github.com/Gleaming0427/videotex-ui/issues/11)):
+**Wording for the launch**:
 - **GitHub description**: "React UI kit inspired by the Minitel and French Videotex: 40 × 25 grid, mosaic graphics, 8 colors, function keys".
 - **GitHub topics**: `react`, `videotex`, `minitel`, `retro`, `ui-kit`, `shadcn`.
 - **Avoid**: "Minitel UI", "Minitel for React", "official", "Minitel replica" or "Minitel clone", a domain or a social account containing "minitel", and a logo shaped like the terminal.
@@ -92,5 +92,5 @@ Rules for the demo, the GIF ([step 10](https://github.com/Gleaming0427/videotex-
 
 ## Before the launch
 
-- Set the GitHub description and topics with the wording above (step 11).
+- Set the GitHub description and topics with the wording above.
 - If the launch happens months after this check, check the status of the two Orange marks again on TMview or data.inpi.fr.
