@@ -2,7 +2,7 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
-## Unreleased
+## 0.1.1 (2026-11-30)
 
 ### Changed
 
