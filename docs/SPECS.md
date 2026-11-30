@@ -82,7 +82,7 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 
 - **Parallel attributes**: each cell carries its own colors and attributes. A Minitel uses zone attributes for the background, underline and masking, which change on a delimiter. The strict faithful mode comes with the stream decoder ([step 14](https://github.com/Gleaming0427/videotex-ui/issues/14)).
 - **Overlapping double sizes**: writing over part of a double-size character does not clear its other parts.
-- **Font**: VT323 (Google Fonts) stretched horizontally until the custom font is ready ([step 12](https://github.com/Gleaming0427/videotex-ui/issues/12)). The STUM's 5 × 7 glyph in an 8 × 10 cell is the target for that font.
+- **Font**: Videotex UI (`font.ts`) follows the STUM's 5 × 7 glyph in an 8 × 10 cell ([step 12](https://github.com/Gleaming0427/videotex-ui/issues/12)). Our choices: the glyph shapes, drawn for the project and not taken from a terminal's character generator; the glyph in columns 1 to 5 of the cell, the baseline under row 7, descenders on rows 8 and 9, accents on rows 0 and 1. Characters outside the font fall back to the system's monospace font.
 
 ## Still open
 

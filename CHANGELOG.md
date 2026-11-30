@@ -2,6 +2,23 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
+## Unreleased
+
+### Added
+
+- Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, covering ASCII, the French accented lowercase letters, œ, Œ and a few signs. It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
+- `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
+
+### Changed
+
+- `--vtx-font-scale` and `--vtx-font-stretch` default to 1, as the font is drawn for the cell (VT323 needed 1.35 and 1.4).
+- Components used on their own default to 20px (`--vtx-ui-size`, was 24px), so one dot of the font is 2 pixels. Titles lose their extra letter spacing.
+- The package license is `MIT AND OFL-1.1`: MIT for the code, OFL for the font.
+
+### Removed
+
+- VT323: the stylesheet no longer names it, and the demo no longer loads it.
+
 ## 0.1.1 (2026-11-30)
 
 ### Changed

@@ -20,13 +20,14 @@
     "type": "git",
     "url": "git+https://github.com/Gleaming0427/videotex-ui.git"
   },
-  "license": "MIT",
+  "license": "MIT AND OFL-1.1",
   "author": "Julien Chapron",
   "type": "module",
   "files": [
     "dist",
     "r",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "OFL.txt"
   ],
   "main": "./dist/videotex-ui.js",
   "module": "./dist/videotex-ui.js",
@@ -58,6 +59,8 @@
     "registry:check": "node scripts/registry.mjs --check",
     "registry:build": "shadcn build registry.json --output r",
     "check:package": "node scripts/check-package.mjs",
+    "font": "node scripts/font.mjs",
+    "font:check": "node scripts/font.mjs --check",
     "prepack": "npm run build && npm run registry:check && npm run registry:build",
     "prepublishOnly": "npm run typecheck && npm test && npm run check:package"
   },
@@ -66,7 +69,6 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
-    "@fontsource/vt323": "5.3.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
