@@ -1,6 +1,6 @@
 {
   "name": "videotex-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "React UI kit inspired by French Videotex: 40 \u00d7 25 grid, mosaic graphics, 8 colours, function keys.",
   "keywords": [
     "react",

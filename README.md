@@ -10,6 +10,8 @@ A React UI kit inspired by the French Minitel and Videotex: a 40 × 25 screen dr
 
 **[Try the demo](https://gleaming0427.github.io/videotex-ui/)**: a fictional Videotex service, a converter that turns your own picture into mosaic characters, the switch between web and Videotex modes, and every component on its own. Any address that does not exist, such as [/nowhere](https://gleaming0427.github.io/videotex-ui/nowhere), shows its [404 page](#example-a-404-page).
 
+**[Edit an example on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/vite)**: a small service with a menu, tables and function keys ([examples/vite](examples/vite)), in your browser, with nothing to install.
+
 ## Features
 
 - **14 components**: `Screen`, `FunctionKeys`, `Title`, `BigText`, `StatusRow`, `KeyHint`, `Menu`, `InputField`, `TextArea`, `Table`, `ProgressBar`, `Frame`, `Divider` and `Mosaic`. Placed on a screen, they are drawn with its cells; anywhere else in a page, they keep the Videotex font and colors.
@@ -58,7 +60,7 @@ import { Screen } from '@/components/videotex/react/Screen';
 import { PageBuilder } from '@/components/videotex/core';
 ```
 
-Items: `screen`, `function-keys`, `title`, `status-row`, `frame`, `input-field`, `menu`, `mosaic`, `key-hint`, `progress-bar`, `big-text`, `table`, `divider`, `text-area`, and `videotex-ui` for all of them. Every item brings the core and the stylesheet; the CLI skips the files you already have. To pin a version, write it in the address: `videotex-ui@0.2.0/r/screen.json`.
+Items: `screen`, `function-keys`, `title`, `status-row`, `frame`, `input-field`, `menu`, `mosaic`, `key-hint`, `progress-bar`, `big-text`, `table`, `divider`, `text-area`, and `videotex-ui` for all of them. Every item brings the core and the stylesheet; the CLI skips the files you already have. To pin a version, write it in the address: `videotex-ui@0.2.1/r/screen.json`.
 
 ### React Server Components
 

@@ -12,4 +12,6 @@ export const ISSUES = `${REPOSITORY}/issues`;
 export const docs = (anchor: string) => `${REPOSITORY}#${anchor}`;
 
 export const INSTALL = 'npm install videotex-ui';
+/** The example project of examples/vite, opened from GitHub. */
+export const STACKBLITZ = 'https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/vite';
 export const SHADCN = 'npx shadcn@latest add https://cdn.jsdelivr.net/npm/videotex-ui/r/videotex-ui.json';
