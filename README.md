@@ -21,13 +21,14 @@ A React UI kit inspired by the French Minitel and Videotex: a 40 × 25 screen dr
 - **Two renderers**, DOM or canvas, which draw the characters of the font dot for dot the same, and PNG export.
 - **Videotex streams**: read and write `.vdt` files. The demo pages read back the same in the MiEdit emulator ([details](docs/SPECS.md#checked-against-miedit)).
 - **Live services**: `useVideotexSocket` connects a screen to a Videotex service over a WebSocket; keys and text go back as a Minitel keyboard sends them.
+- **Minitel services written in React**: `videotex-ui/server` draws the same components on a server for a Minitel or an emulator, echoes what is typed in the input zones and handles the keys of a form, as the Minitel 1B specifications recommend.
 - **Without React**: `<videotex-screen>`, a custom element for Vue, Svelte, Angular or plain HTML.
-- **Pictures to mosaics**: any image converted to 2 × 3 mosaic characters in 8 colors.
+- **Pictures to mosaics**: any image converted to 2 × 3 mosaic characters in 8 colors, and the camera, live.
 - **No dependency** besides React 18 or later, and none at all for the custom element. ES modules with TypeScript types, and a shadcn registry to copy the source instead.
 
 ## Contents
 
-[Install](#install) · [Usage](#usage) · [`PageBuilder`](#pagebuilder) · [`Screen`](#screen) · [Components](#components-on-the-screen-or-on-their-own) · [`Mosaic`](#mosaic-and-the-image-converter) · [`FunctionKeys`](#functionkeys) · [404 page example](#example-a-404-page) · [Videotex streams](#videotex-streams-vdt) · [Live services](#live-services-over-websocket) · [Without React](#without-react-videotex-screen) · [Development](#development) · [License](#license)
+[Install](#install) · [Usage](#usage) · [`PageBuilder`](#pagebuilder) · [`Screen`](#screen) · [Components](#components-on-the-screen-or-on-their-own) · [`Mosaic`](#mosaic-and-the-image-converter) · [`FunctionKeys`](#functionkeys) · [404 page example](#example-a-404-page) · [Videotex streams](#videotex-streams-vdt) · [Live services](#live-services-over-websocket) · [Services in React](#minitel-services-in-react-videotex-uiserver) · [Without React](#without-react-videotex-screen) · [Development](#development) · [License](#license)
 
 ## Install
 
@@ -221,6 +222,22 @@ Functions, for your own tools:
 | `convertImage(src, options)` | browser | Loads and converts a picture |
 | `mosaicToPng(image, { palette, scale })` | browser | A PNG `Blob` |
 
+`useCameraMosaic(options)` does the same with the camera of the device, as it films: the middle of the video is cut to the shape of the cells, mirrored like a front camera, and converted about 10 times a second. The video stays in the browser.
+
+```tsx
+const camera = useCameraMosaic({ dither: true });
+const page = useMemo(() => {
+  const b = new PageBuilder();
+  if (camera.image) b.moveTo(1, 0).mosaicImage(camera.image);
+  return b.build();
+}, [camera.image]);
+
+<button onClick={() => camera.start()}>Start the camera</button>
+<Screen page={page} renderer="canvas" />
+```
+
+It takes `cols` and `rows` (40 × 24, the screen under its service row), `palette`, `dither`, `fps` (10), `mirror` (`true`) and `facingMode` (`'user'`), and returns `image` (null before the first picture), `status` (`'off'`, `'starting'`, `'on'`, `'denied'`, `'unavailable'` or `'error'`), `start()` and `stop()`. The browser asks the visitor first, and only on https pages or `localhost`. The demo has a camera section.
+
 To build your own component for the screen, use `useScreen()` (null when off screen), `gridArea()` and `CellGrid` (give it `origin` so its cells show in turn during a progressive display), with the cell helpers of the core (`titleRegion`, `fieldRegion`, `cropPage`…).
 
 ### `FunctionKeys`
@@ -302,6 +319,8 @@ const blob = new Blob([encodeVideotex(page)], { type: 'application/octet-stream'
 | `new VideotexDecoder()`, `.write(bytes)`, `.page` | Draws a stream that arrives in parts: a sequence cut between two parts waits for the rest. Also `.cursor`, `.bells`, and `.takeReplies()`: the answers the service asked for |
 | `keyboardBytes(text)` | The bytes a Minitel keyboard sends for some text: G0 codes, SS2 for £ § ß Œ œ and the accents (STUM 1B, part 2, ch. 3, §5.1) |
 | `functionKeyBytes(key)` | The bytes of a function key: SEP then its code |
+| `new VideotexInputDecoder()`, `.write(bytes)` | Reads what a Minitel sends: characters (an accent and its letter as one), function keys, its identification, its cursor position, other codes as they are |
+| `encodeVideotexCells(page, row, from, to)` | Rewrites some cells of a row in place, without clearing the screen: for an echo, or a change |
 
 On a Minitel, the background of text, its underline and masking are zone attributes: they change on a delimiter, the first space after the attribute or a mosaic, and a delimiter is never underlined. `decodeVideotex` follows these rules. `PageBuilder` gives each cell its own attributes, so a page can ask for what a Minitel cannot do, such as a new background starting on a letter at the left edge. `encodeVideotex` then gets as close as it can, and `videotexMismatches` lists the cells that differ. Characters outside the Minitel's sets become a low bar. Not supported: scroll mode, and double-size characters that overlap each other.
 
@@ -350,6 +369,65 @@ export function Terminal() {
 | `protocols`, `createSocket` | | WebSocket subprotocols; another way to make the socket (tests, another transport) |
 
 It returns `page`, `cursor` (null while hidden), `status` (`'idle'`, `'connecting'`, `'open'`, `'closed'` or `'error'`), `sendKey(key)`, `sendText(text)`, `sendBytes(bytes)`, `inputProps` (for an input over the screen: what is typed goes to the service, a deletion as Correction), `onKeyDown` (for any focusable element instead) and `close()`. A `null` address stays disconnected; a new address starts a new screen. A page served over https can only open `wss://` addresses ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications)), except on `localhost`. The demo can connect to a service: enter its address under the screen.
+
+### Minitel services in React: `videotex-ui/server`
+
+The same components, drawn on a server for a Minitel or an emulator connected over a WebSocket (the demo can connect to one, and so can `VideotexTerminal`). A page is a React tree with one `Screen`. `VideotexSession` sends it as a Videotex stream, echoes what is typed in its `InputField` and `TextArea` zones, and gives the service the keys it has to act on.
+
+```tsx
+import { InputField, PageBuilder, Screen, StatusRow, Title } from 'videotex-ui';
+import { VideotexSession } from 'videotex-ui/server';
+import { WebSocketServer } from 'ws';
+
+const background = new PageBuilder().moveTo(10, 2).print('Code:', { fg: 'cyan' }).build();
+
+function Login({ message = '' }) {
+  return (
+    <Screen page={background}>
+      <StatusRow left="MY SERVICE" message={message} />
+      <InputField label="Code" name="code" type="digits" row={10} col={8} size={4} />
+    </Screen>
+  );
+}
+
+new WebSocketServer({ port: 8080 }).on('connection', (socket) => {
+  // One character per byte, in text frames, as Minitel emulators expect.
+  const session = new VideotexSession({ send: (bytes) => socket.send(Buffer.from(bytes).toString('latin1')) });
+  session.show(<Login />);
+  socket.on('message', (data) => {
+    for (const event of session.receive(data as Buffer)) {
+      if (event.type !== 'key' || event.key !== 'send') continue;
+      if (event.values.code === '3615') session.show(<Screen page={background}><Title>WELCOME</Title></Screen>);
+      // Only the message goes: a few bytes, and the code typed stays.
+      else session.update(<Login message="WRONG CODE" />);
+    }
+  });
+});
+```
+
+While a page has input zones, the session handles the keys of a form as the STUM 1B recommends to services (part 1, ch. 4, table "Usage des touches de fonction"); the other keys come out as events:
+
+| Key | What the session does |
+| --- | --- |
+| Correction | Erases the last character. On an empty zone: an event |
+| Annulation | Erases the zone; \*Annulation erases every zone. On an empty zone: an event |
+| Suite, Retour | Next or previous zone, with two zones or more; from the last zone, Suite goes to the first (our choice) |
+| Répétition | Sends the page again, with what was typed |
+| Envoi, Sommaire, Guide, other starred keys | An event, with the values typed |
+
+Typed characters are echoed in place, in 4 to 8 bytes each (US and the position, the color when it is not white, the character), and a zone keeps to its size and, for `type="digits"`, to digits. Each echo is checked against what a Minitel 1B would show, as `decodeVideotex` draws it; when a background or an underline needs a delimiter before the zone, the session rewrites the whole row if that comes closer.
+
+| `VideotexSession` | What it does |
+| --- | --- |
+| `show(content, { field })` | Sends a page: a React tree, a `Page`, or `{ page, fields }`. The cursor goes to the end of the first zone, or of the one named; without zones it is hidden |
+| `update(content)` | Sends only the cells that change: a message on the service row, a clock. Zones that keep their name keep what was typed |
+| `receive(data)` | Takes what the Minitel sent and returns events: `key` (`key`, `starred`, `field`, `values`), `char` (typed on a page without zones), `identity`, `cursor`, `control` |
+| `values`, `field`, `page` | The zones by name, the zone with the cursor, what the Minitel shows |
+| `focus(name)`, `setValue(name, value)`, `bell()`, `write(bytes)` | Moves the cursor, changes a zone, rings (BEL), sends bytes as they are |
+
+`renderToPage(element)` gives the page and its zones without a session, and `renderToVideotex(element)` its bytes. Pages are drawn with `react-dom/server`: effects do not run, so give the data as props.
+
+[examples/service](examples/service) is a small service to run with `npm start`: a menu, a guestbook shared by everyone connected, a form, and a page with the identification of the Minitel and a clock updated once a second.
 
 ### Without React: `<videotex-screen>`
 

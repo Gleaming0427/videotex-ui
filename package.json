@@ -41,6 +41,10 @@
       "types": "./dist/element.d.ts",
       "import": "./dist/element.js"
     },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
     "./styles.css": {
       "types": "./dist/videotex-ui.css.d.ts",
       "default": "./dist/videotex-ui.css"

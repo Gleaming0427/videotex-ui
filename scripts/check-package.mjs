@@ -5,7 +5,9 @@
 //   - checks that every file named by "exports" and every registry item is in the package;
 //   - type-checks a small TSX file importing the package, under each module resolution a project
 //     can use (bundler, node16, nodenext), with the TypeScript of this repository;
-//   - imports the package in Node and resolves the stylesheet.
+//   - imports the package in Node and resolves the stylesheet;
+//   - runs videotex-ui/server in Node: a page drawn from the components of the main entry, a typed
+//     character echoed, which works only if both entries share the same modules.
 // React and its types are linked from this repository's node_modules: nothing is downloaded.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -26,6 +28,7 @@ const RESOLUTIONS = [
 const CONSUMER = `import { FunctionKeys, Menu, PageBuilder, Screen, type ScreenProps } from 'videotex-ui';
 import 'videotex-ui/styles.css';
 import { defineVideotexScreen, type VideotexScreenElement } from 'videotex-ui/element';
+import { renderToVideotex, VideotexSession, type VideotexSessionEvent } from 'videotex-ui/server';
 
 defineVideotexScreen();
 export const element = (screen: VideotexScreenElement) => screen.write(new Uint8Array([0x0c]));
@@ -36,6 +39,9 @@ const props: ScreenProps = { page, crt: true, baud: 1200 };
 export const screen = <Screen {...props} aria-label="Home" />;
 export const keys = <FunctionKeys shortcuts onSend={() => undefined} />;
 export const menu = <Menu items={['News', 'Weather']} onSelect={(index: number) => index} />;
+export const bytes: Uint8Array = renderToVideotex(<Screen page={page} />);
+export const session = new VideotexSession({ send: (data: Uint8Array) => data.length });
+export const events: VideotexSessionEvent[] = session.receive('A');
 // Only an error if the types were found: without them, every import would be 'any'.
 // @ts-expect-error crt is a boolean
 export const wrong = <Screen page={page} crt="yes" />;
@@ -50,6 +56,15 @@ if (m.pageToPlainText(page).join('|') !== 'OK') throw new Error('PageBuilder out
 // The custom element imports without a DOM, and registers nothing there.
 const element = await import('videotex-ui/element');
 element.defineVideotexScreen();
+// videotex-ui/server draws the components of the main entry: one copy of their modules for both.
+const server = await import('videotex-ui/server');
+const { createElement } = await import('react');
+const form = createElement(m.Screen, { page }, createElement(m.InputField, { label: 'Name', name: 'name', row: 3, col: 2, size: 5 }));
+const sent = [];
+const session = new server.VideotexSession({ send: (bytes) => sent.push(bytes) });
+session.show(form);
+session.receive('A');
+if (sent[0]?.[0] !== 0x0c || session.values.name !== 'A' || sent.length !== 2) throw new Error('videotex-ui/server does not echo into the InputField');
 const css = import.meta.resolve('videotex-ui/styles.css');
 if (!css.endsWith('/dist/videotex-ui.css')) throw new Error('videotex-ui/styles.css resolves to ' + css);
 `;
@@ -131,7 +146,7 @@ try {
   writeFileSync(join(project, 'runtime.mjs'), RUNTIME);
   try {
     execFileSync(process.execPath, ['runtime.mjs'], { cwd: project, encoding: 'utf8', stdio: 'pipe' });
-    console.log('✓ Node imports the package and videotex-ui/element, and resolves videotex-ui/styles.css');
+    console.log('✓ Node imports the package, videotex-ui/element and videotex-ui/server, and resolves videotex-ui/styles.css');
   } catch (error) {
     fail(`Node cannot use the package:\n${error.stderr || error.message}`);
   }

@@ -10,6 +10,7 @@ import { g1CodeToMask, maskToG1Code, SIXEL_FULL } from './mosaic';
 import type { Page } from './page';
 import type { VtxColor } from './palette';
 import { renderPageDots } from './render';
+import { ACCENTED, G0_SPECIAL, G2_ACCENTS, G2_SYMBOLS, UNKNOWN } from './charsets';
 
 // Codes of the C0 set (STUM 1B, C0 and C1 table, document page 92).
 const NUL = 0x00;
@@ -37,48 +38,6 @@ const RS = 0x1e;
 const US = 0x1f;
 const SP = 0x20;
 const DEL = 0x7f;
-
-/** G0 codes the Minitel draws differently from ASCII: an arrow and line drawing (STUM 1B, schéma 2.5). */
-const G0_SPECIAL: ReadonlyMap<number, string> = new Map([
-  [0x5e, '↑'],
-  [0x60, '─'],
-  [0x7b, '▏'],
-  [0x7c, '│'],
-  [0x7d, '▕'],
-  [0x7e, '‾'],
-]);
-/** Symbols of the G2 set, called with SS2 (STUM 1B, schéma 2.8, VGP5). */
-const G2_SYMBOLS: ReadonlyMap<number, string> = new Map([
-  [0x23, '£'],
-  [0x24, '$'],
-  [0x26, '#'],
-  [0x27, '§'],
-  [0x2c, '←'],
-  [0x2d, '↑'],
-  [0x2e, '→'],
-  [0x2f, '↓'],
-  [0x30, '°'],
-  [0x31, '±'],
-  [0x38, '÷'],
-  [0x3c, '¼'],
-  [0x3d, '½'],
-  [0x3e, '¾'],
-  [0x6a, 'Œ'],
-  [0x7a, 'œ'],
-  [0x7b, 'ß'],
-]);
-/** Accents of G2, as Unicode combining marks: SS2, accent, letter (STUM 1B, §1.2.3.2). */
-const G2_ACCENTS: ReadonlyMap<number, string> = new Map([
-  [0x41, '̀'],
-  [0x42, '́'],
-  [0x43, '̂'],
-  [0x48, '̈'],
-  [0x4b, '̧'],
-]);
-/** The accented letters of a Minitel 1B; there are no accented capitals (STUM 1B, §1.2.3.2). */
-const ACCENTED = 'àâäéèêëîïôöùûüç';
-/** Drawn for a G2 code the Minitel cannot show: "a low horizontal bar" (STUM 1B, §1.2.3.4). */
-const UNKNOWN = '_';
 
 const SIZES: readonly CharSize[] = ['normal', 'double-height', 'double-width', 'double-size'];
 
@@ -863,6 +822,20 @@ class Writer {
     this.#cursor = 0;
   }
 
+  /** Rewrites columns `from` to `to` of a row, from a cursor placed there with US. */
+  cells(row: number, from: number, to: number): Uint8Array {
+    if (!Number.isInteger(row) || row < 0 || row > LAST_ROW) throw new RangeError(`No row ${row} on the screen.`);
+    const first = Math.max(0, Math.floor(from));
+    const last = Math.min(COLS - 1, Math.floor(to));
+    if (first > last) return new Uint8Array(0);
+    this.#current = row;
+    this.#reset();
+    this.#cursor = first;
+    this.out.push(US, 0x40 + row, 0x41 + first);
+    this.#run(row, first, last);
+    return Uint8Array.from(this.out);
+  }
+
   #row(row: number, position: boolean): void {
     this.#current = row;
     const cells = this.#page.cells[row]!;
@@ -871,7 +844,13 @@ class Writer {
     if (end < 0) return;
     if (position) this.out.push(US, 0x40 + row, 0x41);
     this.#reset();
-    for (let col = 0; col <= end; col++) {
+    this.#run(row, 0, end);
+  }
+
+  /** Columns `from` to `end` of a row, with the Minitel cursor at `from` and the attributes as after US. */
+  #run(row: number, from: number, end: number): void {
+    const cells = this.#page.cells[row]!;
+    for (let col = from; col <= end; col++) {
       const cell = cells[col]!;
       this.#zones[col] = this.#zone;
       if (cell.covered && this.#coveredFromLeft(row, col)) continue;
@@ -1014,6 +993,17 @@ class Writer {
  */
 export function encodeVideotex(page: Page): Uint8Array {
   return new Writer(page).write();
+}
+
+/**
+ * Bytes that rewrite columns `from` to `to` of a row over what a Minitel shows, without clearing the
+ * screen: US to the first, then the cells as `encodeVideotex` writes them. A service echoes a character
+ * this way. A background or underline (zone attributes) needs a delimiter before it, which may lie outside
+ * the cells, and a zone goes on over the cells after them: from 0 to 39, the whole row is exact as far as
+ * `videotexMismatches` allows.
+ */
+export function encodeVideotexCells(page: Page, row: number, from: number, to: number): Uint8Array {
+  return new Writer(page).cells(row, from, to);
 }
 
 /**

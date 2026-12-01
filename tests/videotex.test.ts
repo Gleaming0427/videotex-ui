@@ -5,7 +5,7 @@ import { SIXEL_FULL } from '../src/core/mosaic';
 import { pageToText, type Page } from '../src/core/page';
 import { functionKeyBytes } from '../src/core/keys';
 import { renderPageDots } from '../src/core/render';
-import { decodeVideotex, encodeVideotex, keyboardBytes, VideotexDecoder, videotexMismatches } from '../src/core/videotex';
+import { decodeVideotex, encodeVideotex, encodeVideotexCells, keyboardBytes, VideotexDecoder, videotexMismatches } from '../src/core/videotex';
 
 // Control codes, as named in the STUM 1B.
 const [BS, LF, CR, FF, SO, SI, REP, SS2, ESC, US, SP] = [0x08, 0x0a, 0x0d, 0x0c, 0x0e, 0x0f, 0x12, 0x19, 0x1b, 0x1f, 0x20];
@@ -331,5 +331,39 @@ describe('VideotexDecoder: cursor, answers to the service and bell', () => {
       const [row, col] = [Math.floor(i / 320 / 10), Math.floor((i % 320) / 8)];
       if (row !== 2 || col !== 1) expect(dot).toBe(plain[i]);
     });
+  });
+});
+
+describe('encodeVideotexCells', () => {
+  const dots = (page: Page) => [true, false].map((blinkOn) => [...renderPageDots(page, { blinkOn })]);
+  const before = new PageBuilder().moveTo(5, 2).print('OLD TEXT ON THE ROW', { fg: 'red' }).build();
+  const after = new PageBuilder()
+    .moveTo(5, 2)
+    .print('NAME:', { fg: 'cyan' })
+    .moveTo(5, 9)
+    .print('ZOE', { fg: 'black', bg: 'green' })
+    .moveTo(5, 20)
+    .print('ÉTÉ', { size: 'double-height', blink: true })
+    .build();
+
+  it('writes cells in place, from US', () => {
+    const minitel = new VideotexDecoder();
+    minitel.write(encodeVideotex(before));
+    const part = encodeVideotexCells(new PageBuilder().moveTo(5, 2).print('NEW', { fg: 'yellow' }).build(), 5, 2, 4);
+    expect([...part]).toEqual([US, 0x45, 0x43, ESC, 0x43, ...'NEW'].map((b) => (typeof b === 'string' ? b.charCodeAt(0) : b)));
+    expect(pageToText(minitel.write(part)).split('\n')[5]).toBe('  NEW TEXT ON THE ROW');
+  });
+
+  it('gives a whole row as a full page would, over what was there', () => {
+    const minitel = new VideotexDecoder();
+    minitel.write(encodeVideotex(before));
+    minitel.write(encodeVideotexCells(after, 5, 0, 39));
+    minitel.write(encodeVideotexCells(after, 4, 0, 39));
+    expect(dots(minitel.page)).toEqual(dots(decodeVideotex(encodeVideotex(after))));
+  });
+
+  it('rejects rows off the screen, and writes nothing for an empty span', () => {
+    expect(() => encodeVideotexCells(before, 25, 0, 3)).toThrow(RangeError);
+    expect(encodeVideotexCells(before, 5, 10, 3)).toHaveLength(0);
   });
 });

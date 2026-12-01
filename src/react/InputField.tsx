@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -12,7 +13,7 @@ import {
 } from 'react';
 import { toColor, type ColorInput } from '../core/palette';
 import { fieldRegion } from '../core/regions';
-import { CellGrid, gridArea, useScreen } from './cells';
+import { CellGrid, CollectorContext, gridArea, useScreen } from './cells';
 import { cx } from './cx';
 
 type NativeInputProps = Omit<
@@ -75,6 +76,20 @@ export function InputField({
   const ref = useRef<HTMLInputElement>(null);
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const value = controlled ?? uncontrolled;
+  const collector = useContext(CollectorContext);
+  if (collector && screen) {
+    const name = typeof rest.name === 'string' && rest.name ? rest.name : label;
+    collector.field({
+      name,
+      top: row,
+      left: col,
+      width: size,
+      rows: 1,
+      value,
+      digits: type === 'digits',
+      draw: (v) => fieldRegion(v, size, row, col, { fg, bg, placeholder: placeholderChar }),
+    });
+  }
   const [focused, setFocused] = useState(false);
   const [caret, setCaret] = useState(value.length);
   const revealing = screen?.revealing ?? false;

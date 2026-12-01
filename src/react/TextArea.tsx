@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -12,7 +13,7 @@ import {
 } from 'react';
 import { toColor, type ColorInput } from '../core/palette';
 import { textAreaRegion } from '../core/regions';
-import { CellGrid, gridArea, useScreen } from './cells';
+import { CellGrid, CollectorContext, gridArea, useScreen } from './cells';
 import { cx } from './cx';
 
 type NativeTextAreaProps = Omit<
@@ -80,6 +81,20 @@ export function TextArea({
   const limit = Math.max(0, Math.floor(width) * Math.floor(rows));
   const [uncontrolled, setUncontrolled] = useState(() => clean(defaultValue, limit));
   const value = controlled ?? uncontrolled;
+  const collector = useContext(CollectorContext);
+  if (collector && screen) {
+    const name = typeof rest.name === 'string' && rest.name ? rest.name : label;
+    collector.field({
+      name,
+      top: row,
+      left: col,
+      width: Math.floor(width),
+      rows: Math.floor(rows),
+      value,
+      digits: false,
+      draw: (v) => textAreaRegion(v, width, rows, row, col, { fg, bg, placeholder: placeholderChar }),
+    });
+  }
   const [focused, setFocused] = useState(false);
   const [caret, setCaret] = useState(value.length);
   const revealing = screen?.revealing ?? false;
