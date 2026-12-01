@@ -13,6 +13,12 @@ import type { MosaicImage } from '../src/core/image';
 import { Screen } from '../src/react/Screen';
 import { StatusRow } from '../src/react/StatusRow';
 import { Title } from '../src/react/Title';
+import { BigText } from '../src/react/BigText';
+import { Divider } from '../src/react/Divider';
+import { KeyHint } from '../src/react/KeyHint';
+import { ProgressBar } from '../src/react/ProgressBar';
+import { Table } from '../src/react/Table';
+import { TextArea } from '../src/react/TextArea';
 
 afterEach(cleanup);
 
@@ -105,7 +111,7 @@ describe('StatusRow', () => {
   it('announces its message, on a screen and on its own', () => {
     const screen = onScreen(<StatusRow left="SERVICE" message="Saved" right="1/4" />);
     expect(screen.getByRole('status').textContent).toBe('Saved');
-    expect(screen.container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(40);
+    expect(screen.container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(36);
     screen.unmount();
     const alone = render(<StatusRow left="SERVICE" message="Saved" />);
     expect(alone.getByRole('status').textContent).toBe('Saved');
@@ -252,5 +258,189 @@ describe('Mosaic', () => {
   it('shows nothing until a picture is converted', () => {
     const { container } = render(<Mosaic alt="Loading" />);
     expect(container.innerHTML).toBe('');
+  });
+});
+
+const layerText = (container: HTMLElement) =>
+  [...container.querySelectorAll('.vtx-layer .vtx-cell')].map((cell) => cell.textContent || ' ').join('');
+
+describe('KeyHint', () => {
+  it('is text on a screen, read as the key and what it does', () => {
+    const { container, getByText } = onScreen(
+      <KeyHint name="next" row={23} col={2}>
+        next page
+      </KeyHint>,
+    );
+    const hint = getByText('Next: next page').parentElement!;
+    expect(hint.tagName).toBe('P');
+    expect(hint.style.gridRow).toBe('24 / span 1');
+    expect(layerText(container)).toBe(' Next  next page');
+  });
+
+  it('is a button with onPress, in green for Send, with the Minitel names in French', () => {
+    const onPress = vi.fn();
+    const { getByRole, container } = onScreen(
+      <KeyHint name="send" labels="fr" onPress={onPress} row={24} col={0}>
+        envoyer
+      </KeyHint>,
+    );
+    fireEvent.click(getByRole('button', { name: 'Envoi: envoyer' }));
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(container.querySelectorAll('.vtx-layer .vtx-bg-2')).toHaveLength(7);
+  });
+
+  it('shows the key in a kbd element on its own', () => {
+    const onPress = vi.fn();
+    const { getByRole } = render(
+      <KeyHint name="guide" onPress={onPress}>
+        help
+      </KeyHint>,
+    );
+    const button = getByRole('button', { name: 'Guide help' });
+    expect(button.querySelector('kbd')!.textContent).toBe('Guide');
+    expect(button.className).toContain('vtx-key-hint');
+  });
+});
+
+describe('ProgressBar', () => {
+  it('is a progress bar for assistive technologies, drawn with mosaic cells on a screen', () => {
+    const { getByRole, container } = onScreen(<ProgressBar label="Sending" value={130} max={200} width={10} row={12} col={2} />);
+    const bar = getByRole('progressbar', { name: 'Sending' });
+    expect([bar.getAttribute('aria-valuenow'), bar.getAttribute('aria-valuemax')]).toEqual(['130', '200']);
+    expect(container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(10);
+    expect(bar.style.gridColumn).toBe('3 / span 10');
+  });
+
+  it('moves by half cells on its own too, and can show the percentage', () => {
+    const { getByRole } = render(<ProgressBar label="Download" value={1} max={3} width={10} showValue />);
+    const bar = getByRole('progressbar', { name: 'Download' });
+    expect((bar.querySelector('.vtx-progress-fill') as HTMLElement).style.width).toBe('35%');
+    expect(bar.textContent).toBe('33%');
+    expect(bar.getAttribute('aria-valuenow')).toBe('1');
+  });
+
+  it('keeps aria-valuenow inside the range', () => {
+    const { getByRole } = render(<ProgressBar label="Over" value={150} />);
+    expect(getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100');
+  });
+});
+
+describe('BigText', () => {
+  it('is a heading drawn with 3 × 4 mosaic cells per character on a screen', () => {
+    const { getByRole, container } = onScreen(
+      <BigText level={1} row={1} col={2}>
+        HI
+      </BigText>,
+    );
+    const heading = getByRole('heading', { level: 1, name: 'HI' });
+    expect(heading.style.gridRow).toBe('2 / span 4');
+    expect(heading.style.gridColumn).toBe('3 / span 6');
+    expect(container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(24);
+  });
+
+  it('is a paragraph of mosaic cells on its own', () => {
+    const { getByText, container } = render(<BigText scale={3}>OK</BigText>);
+    const paragraph = getByText('OK').parentElement!;
+    expect(paragraph.tagName).toBe('P');
+    expect(paragraph.className).toContain('vtx-mosaic');
+    expect(paragraph.style.getPropertyValue('--vtx-px')).toBe('3px');
+    expect(container.querySelectorAll('.vtx-cell')).toHaveLength(24);
+  });
+});
+
+describe('Table', () => {
+  const columns = [{ header: 'Train', width: 8 }, { header: 'Time', width: 5, align: 'right' as const }];
+  const rows = [
+    ['Lyon', '08:15'],
+    ['Marseille-Saint-Charles', '09:02'],
+  ];
+
+  it('is a table with the full texts for screen readers, cut on the screen', () => {
+    const { getByRole, getAllByRole, container } = onScreen(<Table caption="Departures" columns={columns} rows={rows} row={5} col={2} />);
+    expect(getByRole('table', { name: 'Departures' })).toBeTruthy();
+    expect(getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Train', 'Time']);
+    expect(getAllByRole('cell').map((cell) => cell.textContent)).toContain('Marseille-Saint-Charles');
+    const lines = [...container.querySelectorAll<HTMLElement>('.vtx-layer .vtx-cells')][0]!;
+    expect(lines.style.gridTemplateRows).toBe('repeat(3, var(--vtx-cell-h))');
+    // Only the texts are written: the gaps (here shown as spaces) stay transparent.
+    expect(layerText(container)).toBe('Train     Time' + 'Lyon     08:15' + 'Marseill 09:02');
+    expect(container.querySelectorAll('.vtx-layer .vtx-cell-empty')).toHaveLength(5 + 5 + 1);
+  });
+
+  it('is a styled table on its own, with leaders and column colors', () => {
+    const { getByRole, container } = render(
+      <Table caption="Status" columns={[{ width: 10 }, { width: 5, fg: 'green' }]} rows={[['Screen', 'ready']]} leader="." />,
+    );
+    const table = getByRole('table', { name: 'Status' });
+    expect(table.className).toContain('vtx-table');
+    expect(container.querySelector('.vtx-table-leader')!.textContent).toBe('..........');
+    expect(container.querySelectorAll('td')[1]!.className).toContain('vtx-fg-2');
+  });
+});
+
+describe('Divider', () => {
+  it('is a separator, on a screen and on its own', () => {
+    const screen = onScreen(<Divider row={22} col={0} width={40} thickness="thick" />);
+    expect(screen.getByRole('separator').style.gridRow).toBe('23 / span 1');
+    expect(screen.container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(40);
+    screen.unmount();
+    const alone = render(<Divider disjoint fg="red" />);
+    const line = alone.getByRole('separator');
+    expect(line.tagName).toBe('HR');
+    expect(line.className).toContain('vtx-divider-disjoint');
+    expect(line.className).toContain('vtx-fg-1');
+  });
+});
+
+describe('TextArea', () => {
+  it('wraps the text over its lines on a screen', () => {
+    const { getByRole, container } = onScreen(<TextArea label="Message" width={5} rows={3} row={8} col={2} defaultValue="HELLO WORLD" />);
+    const textarea = getByRole('textbox', { name: 'Message' }) as HTMLTextAreaElement;
+    expect(textarea.className).toBe('vtx-field-input');
+    expect(textarea.maxLength).toBe(15);
+    expect(layerText(container)).toBe('HELLO WORLD....');
+    expect(textarea.closest<HTMLElement>('.vtx-field-on-screen')!.style.gridRow).toBe('9 / span 3');
+  });
+
+  it('turns pasted line breaks into spaces and keeps the size', () => {
+    const onChange = vi.fn();
+    const { getByRole } = render(<TextArea label="Message" width={4} rows={2} onChange={onChange} />);
+    fireEvent.change(getByRole('textbox'), { target: { value: 'AB\nCD\r\nEFGHIJ' } });
+    expect(onChange).toHaveBeenLastCalledWith('AB CD EF');
+  });
+
+  it('moves the caret by one line of the zone with the arrow keys on a screen', () => {
+    const { getByRole } = onScreen(<TextArea label="Message" width={5} rows={3} defaultValue="HELLO WORLD" />);
+    const textarea = getByRole('textbox') as HTMLTextAreaElement;
+    textarea.focus();
+    textarea.setSelectionRange(2, 2);
+    fireEvent.keyDown(textarea, { key: 'ArrowDown' });
+    expect(textarea.selectionStart).toBe(7);
+    fireEvent.keyDown(textarea, { key: 'ArrowDown' });
+    expect(textarea.selectionStart).toBe(11);
+    fireEvent.keyDown(textarea, { key: 'ArrowUp' });
+    expect(textarea.selectionStart).toBe(6);
+  });
+
+  it('calls onSubmit on Enter, or leaves Enter to FunctionKeys', () => {
+    const onSubmit = vi.fn();
+    const alone = render(<TextArea label="Message" width={10} rows={2} defaultValue="Hi" onSubmit={onSubmit} />);
+    fireEvent.keyDown(alone.getByRole('textbox'), { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledWith('Hi');
+    alone.unmount();
+
+    const onKey = vi.fn();
+    const { getByRole } = render(
+      <>
+        <Screen page={page}>
+          <TextArea label="Message" width={10} rows={2} row={5} col={2} />
+        </Screen>
+        <FunctionKeys shortcuts onKey={onKey} />
+      </>,
+    );
+    act(() => {
+      getByRole('textbox').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    });
+    expect(onKey.mock.calls).toEqual([['send']]);
   });
 });

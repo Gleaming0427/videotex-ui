@@ -2,19 +2,29 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
-## Unreleased
+## 0.2.0 (2026-12-01)
 
 ### Added
 
-- Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, covering ASCII, the French accented lowercase letters, œ, Œ and a few signs. It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
+- Six components, each one usable on a screen and on its own, with its shadcn registry item:
+  - `KeyHint`: a function key hint, as at the bottom of Minitel pages, the key name in inverse (green for Send) then what it does; a button with `onPress`.
+  - `ProgressBar`: a progress bar drawn with mosaic characters, moving by half a cell, announced as a `progressbar`.
+  - `BigText`: big text drawn with mosaic characters from the font, one sixel per dot, 3 × 4 cells per character; a heading with `level`.
+  - `Table`: rows and columns of text, with headers, right alignment, column colors and dot leaders; screen readers get a real table with the full texts.
+  - `Divider`: a horizontal line of mosaics, thin, thick or dashed (disjoint).
+  - `TextArea`: a multi-line input zone that wraps character by character and refuses line breaks, so Enter still reaches `FunctionKeys`.
+- `npm run check:miedit` (development only, not in the package): reads streams made by `encodeVideotex` with the emulator of MiEdit, a Minitel page editor, and compares them cell by cell. Results in `docs/SPECS.md`.
+- Core functions behind them: `keyHintRegion`, `progressRegion`, `progressSteps`, `progressPercent`, `bigTextMasks`, `bigTextRegion`, `tableRegion`, `tableWidth`, `dividerRegion`, `textAreaRegion`. `bigTextMasks(text)` also writes big text into a page with `PageBuilder.mosaicBlock`.
+- Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, 134 characters: ASCII, the French accented lowercase letters (à â ä ç è é ê ë î ï ô ö ù û ü), œ, Œ, the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕), the arrows and a few signs (£ § « ° ± · » × ß ÷ ’ €). It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
 - Canvas renderer: `<Screen renderer="canvas">` draws the exact 320 × 250 dots, scaled up without blur, with progressive display and blinking. It draws the same picture as the DOM screen, dot for dot.
-- `renderPage(page, options)`: the page as RGBA pixels, without a browser. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
+- `renderPage(page, options)`: the page as RGBA pixels, without a browser; `renderPageDots(page, options)`: the palette index of each dot; `hasBlinking(page)`. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
+- `CellGrid` takes `origin`, the screen row and column of its first cell: on a screen, its cells then show in turn during a progressive display. `ScreenLayer` type.
 - Videotex streams (.vdt): `decodeVideotex(stream)` draws a stream like a Minitel 1B, zone attributes and delimiters included; `encodeVideotex(page)` writes a page as a stream; `videotexMismatches(page)` lists the cells a Minitel cannot show exactly.
-- Font: §, ß and the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕).
 
 ### Changed
 
+- `StatusRow` on a screen keeps to columns 1 to 36 of row 0: its right-hand text now ends in column 36. Columns 37 to 40 belong to the terminal, whose "F" or "C" in column 39 hid the last character. `STATUS_COLS` gives that width.
 - During a progressive display, the components on a screen (`Title`, `StatusRow`, `Menu`, `InputField`, `Frame`, `Mosaic`) are sent with the page: their characters count in the line time and show in turn, instead of all at once at the end. They can be used once the display has ended, as before.
 - `--vtx-font-scale` and `--vtx-font-stretch` default to 1, as the font is drawn for the cell (VT323 needed 1.35 and 1.4).
 - Components used on their own default to 20px (`--vtx-ui-size`, was 24px), so one dot of the font is 2 pixels. Titles lose their extra letter spacing.
@@ -23,6 +33,12 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 ### Removed
 
 - VT323: the stylesheet no longer names it, and the demo no longer loads it.
+
+### Fixed
+
+- `decodeVideotex`: a delimiter takes the zone attributes the terminal last received (US, RS and FF reset them), not those of the zone to its left, as the STUM says the Minitel does not read its page memory back. A double-size delimiter now starts its zone on the row above too. Text written after a cursor move could get the wrong background or underline.
+- `encodeVideotex`: a delimiter written back over a space (after BS) states every zone attribute that differs from the last ones sent or from the zone to its left. Streams read back the same in MiEdit, whose emulator follows the STUM on this point.
+- `InputField` on a screen: when the parent changed the value (for example cleared it), the blinking cursor could stay where the old value ended. It now stops at the end of the value.
 
 ## 0.1.1 (2026-11-30)
 

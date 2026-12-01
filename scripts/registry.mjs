@@ -26,6 +26,12 @@ const COMPONENTS = [
   ['input-field', 'InputField', 'A Videotex input field: dots to type on, a native input for accessibility.'],
   ['menu', 'Menu', 'A numbered menu, chosen with the digit keys or the arrows.'],
   ['mosaic', 'Mosaic', 'Converts a picture to 2 × 3 mosaic characters in the 8 Videotex colors.'],
+  ['key-hint', 'KeyHint', 'A function key hint, as at the bottom of Minitel pages: the key in inverse, then what it does.'],
+  ['progress-bar', 'ProgressBar', 'A progress bar drawn with mosaic characters, moving by half a cell.'],
+  ['big-text', 'BigText', 'Big text drawn with mosaic characters from the pixel font, 3 × 4 cells per character.'],
+  ['table', 'Table', 'Rows and columns of text, with optional dot leaders, read as a real table.'],
+  ['divider', 'Divider', 'A horizontal line drawn with mosaic characters, thin, thick or dashed.'],
+  ['text-area', 'TextArea', 'A multi-line input zone that wraps character by character, over a native textarea.'],
 ];
 
 /** Relative imports of a source file, as repository paths. */

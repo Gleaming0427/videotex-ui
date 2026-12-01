@@ -876,6 +876,660 @@
       "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
     },
     {
+      "name": "key-hint",
+      "type": "registry:ui",
+      "title": "KeyHint",
+      "description": "A function key hint, as at the bottom of Minitel pages: the key in inverse, then what it does.",
+      "files": [
+        {
+          "path": "src/react/KeyHint.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/KeyHint.tsx"
+        },
+        {
+          "path": "src/react/cells.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cells.tsx"
+        },
+        {
+          "path": "src/react/cx.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cx.ts"
+        },
+        {
+          "path": "src/react/mosaicStyle.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/mosaicStyle.ts"
+        },
+        {
+          "path": "src/core/builder.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/builder.ts"
+        },
+        {
+          "path": "src/core/cell.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/cell.ts"
+        },
+        {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
+          "path": "src/core/grid.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/grid.ts"
+        },
+        {
+          "path": "src/core/image.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/image.ts"
+        },
+        {
+          "path": "src/core/index.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/keys.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/keys.ts"
+        },
+        {
+          "path": "src/core/mosaic.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/mosaic.ts"
+        },
+        {
+          "path": "src/core/page.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/page.ts"
+        },
+        {
+          "path": "src/core/palette.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/palette.ts"
+        },
+        {
+          "path": "src/core/regions.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
+          "path": "src/core/reveal.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
+          "path": "src/styles/videotex.css",
+          "type": "registry:file",
+          "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
+        }
+      ],
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "ProgressBar",
+      "description": "A progress bar drawn with mosaic characters, moving by half a cell.",
+      "files": [
+        {
+          "path": "src/react/ProgressBar.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/ProgressBar.tsx"
+        },
+        {
+          "path": "src/react/cells.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cells.tsx"
+        },
+        {
+          "path": "src/react/cx.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cx.ts"
+        },
+        {
+          "path": "src/react/mosaicStyle.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/mosaicStyle.ts"
+        },
+        {
+          "path": "src/core/builder.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/builder.ts"
+        },
+        {
+          "path": "src/core/cell.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/cell.ts"
+        },
+        {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
+          "path": "src/core/grid.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/grid.ts"
+        },
+        {
+          "path": "src/core/image.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/image.ts"
+        },
+        {
+          "path": "src/core/index.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/keys.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/keys.ts"
+        },
+        {
+          "path": "src/core/mosaic.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/mosaic.ts"
+        },
+        {
+          "path": "src/core/page.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/page.ts"
+        },
+        {
+          "path": "src/core/palette.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/palette.ts"
+        },
+        {
+          "path": "src/core/regions.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
+          "path": "src/core/reveal.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
+          "path": "src/styles/videotex.css",
+          "type": "registry:file",
+          "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
+        }
+      ],
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
+    },
+    {
+      "name": "big-text",
+      "type": "registry:ui",
+      "title": "BigText",
+      "description": "Big text drawn with mosaic characters from the pixel font, 3 × 4 cells per character.",
+      "files": [
+        {
+          "path": "src/react/BigText.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/BigText.tsx"
+        },
+        {
+          "path": "src/react/cells.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cells.tsx"
+        },
+        {
+          "path": "src/react/cx.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cx.ts"
+        },
+        {
+          "path": "src/react/mosaicStyle.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/mosaicStyle.ts"
+        },
+        {
+          "path": "src/core/builder.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/builder.ts"
+        },
+        {
+          "path": "src/core/cell.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/cell.ts"
+        },
+        {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
+          "path": "src/core/grid.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/grid.ts"
+        },
+        {
+          "path": "src/core/image.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/image.ts"
+        },
+        {
+          "path": "src/core/index.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/keys.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/keys.ts"
+        },
+        {
+          "path": "src/core/mosaic.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/mosaic.ts"
+        },
+        {
+          "path": "src/core/page.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/page.ts"
+        },
+        {
+          "path": "src/core/palette.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/palette.ts"
+        },
+        {
+          "path": "src/core/regions.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
+          "path": "src/core/reveal.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
+          "path": "src/styles/videotex.css",
+          "type": "registry:file",
+          "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
+        }
+      ],
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows and columns of text, with optional dot leaders, read as a real table.",
+      "files": [
+        {
+          "path": "src/react/Table.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/Table.tsx"
+        },
+        {
+          "path": "src/react/cells.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cells.tsx"
+        },
+        {
+          "path": "src/react/cx.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cx.ts"
+        },
+        {
+          "path": "src/react/mosaicStyle.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/mosaicStyle.ts"
+        },
+        {
+          "path": "src/core/builder.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/builder.ts"
+        },
+        {
+          "path": "src/core/cell.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/cell.ts"
+        },
+        {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
+          "path": "src/core/grid.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/grid.ts"
+        },
+        {
+          "path": "src/core/image.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/image.ts"
+        },
+        {
+          "path": "src/core/index.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/keys.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/keys.ts"
+        },
+        {
+          "path": "src/core/mosaic.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/mosaic.ts"
+        },
+        {
+          "path": "src/core/page.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/page.ts"
+        },
+        {
+          "path": "src/core/palette.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/palette.ts"
+        },
+        {
+          "path": "src/core/regions.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
+          "path": "src/core/reveal.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
+          "path": "src/styles/videotex.css",
+          "type": "registry:file",
+          "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
+        }
+      ],
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
+    },
+    {
+      "name": "divider",
+      "type": "registry:ui",
+      "title": "Divider",
+      "description": "A horizontal line drawn with mosaic characters, thin, thick or dashed.",
+      "files": [
+        {
+          "path": "src/react/Divider.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/Divider.tsx"
+        },
+        {
+          "path": "src/react/cells.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cells.tsx"
+        },
+        {
+          "path": "src/react/cx.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cx.ts"
+        },
+        {
+          "path": "src/react/mosaicStyle.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/mosaicStyle.ts"
+        },
+        {
+          "path": "src/core/builder.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/builder.ts"
+        },
+        {
+          "path": "src/core/cell.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/cell.ts"
+        },
+        {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
+          "path": "src/core/grid.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/grid.ts"
+        },
+        {
+          "path": "src/core/image.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/image.ts"
+        },
+        {
+          "path": "src/core/index.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/keys.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/keys.ts"
+        },
+        {
+          "path": "src/core/mosaic.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/mosaic.ts"
+        },
+        {
+          "path": "src/core/page.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/page.ts"
+        },
+        {
+          "path": "src/core/palette.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/palette.ts"
+        },
+        {
+          "path": "src/core/regions.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
+          "path": "src/core/reveal.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
+          "path": "src/styles/videotex.css",
+          "type": "registry:file",
+          "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
+        }
+      ],
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
+    },
+    {
+      "name": "text-area",
+      "type": "registry:ui",
+      "title": "TextArea",
+      "description": "A multi-line input zone that wraps character by character, over a native textarea.",
+      "files": [
+        {
+          "path": "src/react/TextArea.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/TextArea.tsx"
+        },
+        {
+          "path": "src/react/cells.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cells.tsx"
+        },
+        {
+          "path": "src/react/cx.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/cx.ts"
+        },
+        {
+          "path": "src/react/mosaicStyle.ts",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/mosaicStyle.ts"
+        },
+        {
+          "path": "src/core/builder.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/builder.ts"
+        },
+        {
+          "path": "src/core/cell.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/cell.ts"
+        },
+        {
+          "path": "src/core/font.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/font.ts"
+        },
+        {
+          "path": "src/core/grid.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/grid.ts"
+        },
+        {
+          "path": "src/core/image.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/image.ts"
+        },
+        {
+          "path": "src/core/index.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/keys.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/keys.ts"
+        },
+        {
+          "path": "src/core/mosaic.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/mosaic.ts"
+        },
+        {
+          "path": "src/core/page.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/page.ts"
+        },
+        {
+          "path": "src/core/palette.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/palette.ts"
+        },
+        {
+          "path": "src/core/regions.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/regions.ts"
+        },
+        {
+          "path": "src/core/render.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/render.ts"
+        },
+        {
+          "path": "src/core/reveal.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/reveal.ts"
+        },
+        {
+          "path": "src/core/videotex.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/videotex.ts"
+        },
+        {
+          "path": "src/styles/videotex.css",
+          "type": "registry:file",
+          "target": "@components/videotex/videotex.css"
+        },
+        {
+          "path": "OFL.txt",
+          "type": "registry:file",
+          "target": "@components/videotex/OFL.txt"
+        }
+      ],
+      "docs": "Import components/videotex/videotex.css once, in your root layout or entry file. It embeds Videotex UI, the pixel font, under the SIL Open Font License 1.1 (components/videotex/OFL.txt)."
+    },
+    {
       "name": "videotex-ui",
       "type": "registry:ui",
       "title": "Videotex UI",
@@ -920,6 +1574,36 @@
           "path": "src/react/Mosaic.tsx",
           "type": "registry:ui",
           "target": "@components/videotex/react/Mosaic.tsx"
+        },
+        {
+          "path": "src/react/KeyHint.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/KeyHint.tsx"
+        },
+        {
+          "path": "src/react/ProgressBar.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/ProgressBar.tsx"
+        },
+        {
+          "path": "src/react/BigText.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/BigText.tsx"
+        },
+        {
+          "path": "src/react/Table.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/Table.tsx"
+        },
+        {
+          "path": "src/react/Divider.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/Divider.tsx"
+        },
+        {
+          "path": "src/react/TextArea.tsx",
+          "type": "registry:ui",
+          "target": "@components/videotex/react/TextArea.tsx"
         },
         {
           "path": "src/react/cells.tsx",

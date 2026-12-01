@@ -99,7 +99,8 @@ export function InputField({
             fg,
             bg,
             placeholder: placeholderChar,
-            cursor: focused ? Math.min(caret, size - 1) : null,
+            // The value can change from outside (Cancel): the cursor never goes past its end.
+            cursor: focused ? Math.min(caret, value.length, size - 1) : null,
           })
         : null,
     [screen, value, size, row, col, fg, bg, placeholderChar, focused, caret],

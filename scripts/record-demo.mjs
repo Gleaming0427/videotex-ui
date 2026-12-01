@@ -71,6 +71,9 @@ try {
 
   // The two-mode section, at the top of the viewport, with a name already typed.
   const section = '.demo-modes';
+  // The section ends the page: without room below it, it cannot scroll to the top of the viewport,
+  // and the taller Videotex mode would run past the bottom of the frames.
+  await page.addStyleTag({ content: 'body { padding-bottom: 100vh !important; }' });
   await page.$eval(section, (element) => element.scrollIntoView());
   // Only this section in the picture: what follows it would show under the shorter web mode.
   await page.addStyleTag({ content: `${section} ~ * { visibility: hidden !important; }` });

@@ -85,6 +85,29 @@ describe('decodeVideotex: zone attributes', () => {
     const page = decodeVideotex(bytes(US, 0x41, 0x41, SO, ESC, 0x5a, 0x7f, SI, SO, 0x7f));
     expect([at(page, 1, 0).underline, at(page, 1, 1).underline]).toEqual([true, false]);
   });
+
+  // "Le logiciel des Minitel ne relit pas la mémoire de page" (§1.2.4.3): a delimiter takes the zone
+  // attributes the terminal last received, not those of the zone to its left.
+  it('gives a delimiter written after BS the attributes last received, not those on its left', () => {
+    // Green mosaics, a black delimiter in column 3, then BS and a delimiter that only stops underlining.
+    const page = decodeVideotex(bytes(US, 0x41, 0x41, SO, ESC, 0x52, 0x7f, 0x7f, 0x7f, SI, ESC, 0x50, SP, BS, ESC, 0x59, SP, 'AB'));
+    expect([2, 3, 4, 5].map((col) => at(page, 1, col).bg)).toEqual([2, 0, 0, 0]);
+  });
+
+  it('resets the zone attributes on US: a delimiter after it starts from black (§1.2.5.3)', () => {
+    const page = decodeVideotex(bytes(US, 0x41, 0x41, ESC, 0x54, SP, 'ABCDEF', US, 0x41, 0x44, ESC, 0x5a, SP, 'X'));
+    expect([1, 2].map((col) => at(page, 1, col).bg)).toEqual([4, 4]);
+    expect(at(page, 1, 3)).toMatchObject({ char: ' ', bg: 0 });
+    expect(at(page, 1, 4)).toMatchObject({ char: 'X', bg: 0, underline: true });
+  });
+
+  it('writes a double-height delimiter on the row above too, where it starts the same zone (§1.2.4.3, note 2)', () => {
+    const page = decodeVideotex(bytes(US, 0x45, 0x41, 'abcdef', US, 0x46, 0x42, ESC, 0x4d, ESC, 0x51, SP, 'HI'));
+    expect(at(page, 5, 0)).toMatchObject({ char: 'a', bg: 0 });
+    expect([1, 2, 3].map((col) => at(page, 5, col)).every((cell) => cell.covered && cell.bg === 1)).toBe(true);
+    // The rest of row 5 is in the zone the copy of the delimiter starts.
+    expect([at(page, 5, 4), at(page, 5, 5)]).toMatchObject([{ char: 'e', bg: 1 }, { char: 'f', bg: 1 }]);
+  });
 });
 
 describe('decodeVideotex: cursor and sizes', () => {
@@ -169,6 +192,24 @@ describe('encodeVideotex', () => {
       { row: 5, col: 0 },
     ]);
     expect(text(decodeVideotex(encodeVideotex(odd)), 5)).toBe('_');
+  });
+
+  it('states every zone attribute of a delimiter written back over a space', () => {
+    // A black space after green mosaics, then green text: the delimiter goes back onto the space, and must
+    // say green again, as the terminal last received black.
+    const page = new PageBuilder()
+      .moveTo(1, 0)
+      .mosaic([SIXEL_FULL, SIXEL_FULL], { bg: 'green' })
+      .print(' ')
+      .print('N4', { fg: 'green', bg: 'green' })
+      .build();
+    const stream = [...encodeVideotex(page)];
+    // Back onto the space, then green although the zone on the left is green already.
+    const back = stream.indexOf(BS);
+    expect(stream.slice(back, back + 3)).toEqual([BS, ESC, 0x52]);
+    const decoded = decodeVideotex(Uint8Array.from(stream));
+    expect([3, 4].map((col) => at(decoded, 1, col).bg)).toEqual([2, 2]);
+    expect(videotexMismatches(page)).toEqual([{ row: 1, col: 2 }]);
   });
 
   it('moves the delimiter onto the space before coloured text', () => {

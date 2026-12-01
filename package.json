@@ -1,6 +1,6 @@
 {
   "name": "videotex-ui",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "React UI kit inspired by French Videotex: 40 \u00d7 25 grid, mosaic graphics, 8 colours, function keys.",
   "keywords": [
     "react",
@@ -59,6 +59,7 @@
     "registry:check": "node scripts/registry.mjs --check",
     "registry:build": "shadcn build registry.json --output r",
     "check:package": "node scripts/check-package.mjs",
+    "check:miedit": "node scripts/check-miedit.mjs",
     "font": "node scripts/font.mjs",
     "font:check": "node scripts/font.mjs --check",
     "prepack": "npm run build && npm run registry:check && npm run registry:build",

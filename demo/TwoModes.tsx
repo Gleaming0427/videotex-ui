@@ -39,7 +39,8 @@ export function TwoModes({ palette, crt, baud, sound }: TwoModesProps) {
   const field = <InputField row={10} col={23} size={14} label="Your name" value={name} onChange={setName} onSubmit={greet} />;
   const service: ReactNode = (
     <>
-      <StatusRow left="VIDEOTEX-UI" message={message} right="0.00 F/min" />
+      {/* No price on the right: row 0 keeps columns 37 to 40 for the terminal, so "Directory selected" would not fit. */}
+      <StatusRow left="VIDEOTEX-UI" message={message} />
       <Title level={3} row={3} col={2} bg="blue">
         Welcome
       </Title>

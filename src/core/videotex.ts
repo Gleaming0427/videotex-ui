@@ -121,8 +121,9 @@ const BLACK: Slot = Object.freeze({ ...EMPTY, g1: true });
 
 /** The zone after a slot, given the zone before it. */
 function nextZone(zone: Zone, slot: Slot): Zone {
-  if (slot.covered) return zone;
+  // A delimiter is written again on every position a double size covers (STUM 1B, §1.2.4.3, note 2).
   if (slot.zone) return slot.zone;
+  if (slot.covered) return zone;
   // A mosaic delimits the background; underlining does not carry over a mosaic (STUM 1B, §1.1.3).
   if (slot.g1) return { bg: slot.bg, underline: false, masked: zone.masked };
   return zone;
@@ -149,11 +150,16 @@ class Terminal {
   #state: CharacterState = { ...INITIAL_STATE };
   /** Zone attributes received since the last delimiter. */
   #latent: LatentZone | null = null;
+  /**
+   * Zone attributes in force for the next delimiter: the terminal does not read the page memory back, so
+   * a delimiter takes these, changed by the latent ones, wherever the cursor has moved (STUM 1B, §1.2.4.3).
+   */
+  #serial: Zone = NO_ZONE;
   #last: { readonly g1: boolean; readonly char: string; readonly mask: number } | null = null;
   #revealed = false;
   #insert = false;
   /** Position and attributes before going to row 0, given back by LF. */
-  #saved: { row: number; col: number; state: CharacterState; latent: LatentZone | null } | null = null;
+  #saved: { row: number; col: number; state: CharacterState; latent: LatentZone | null; serial: Zone } | null = null;
 
   run(bytes: Uint8Array): void {
     let i = 0;
@@ -212,6 +218,7 @@ class Terminal {
         case SO:
           // Size and inverse do not apply to mosaics and stay cancelled; underlining stops (STUM 1B, §1.2.4.2-3).
           this.#state = { ...this.#state, g1: true, size: 'normal', inverse: false };
+          this.#serial = { ...this.#serial, underline: false };
           if (this.#latent) {
             delete this.#latent.underline;
             if (Object.keys(this.#latent).length === 0) this.#latent = null;
@@ -281,7 +288,8 @@ class Terminal {
 
   #cell(slot: Slot, zone: Zone): Cell {
     if (slot.covered) {
-      return Object.freeze({ ...BLANK_CELL, fg: slot.fg, bg: slot.g1 ? slot.bg : zone.bg, inverse: slot.inverse, covered: true });
+      const bg = slot.g1 ? slot.bg : (slot.zone ?? zone).bg;
+      return Object.freeze({ ...BLANK_CELL, fg: slot.fg, bg, inverse: slot.inverse, covered: true });
     }
     if (slot.g1) {
       const hidden = zone.masked && !this.#revealed;
@@ -326,16 +334,10 @@ class Terminal {
     }
   }
 
-  #zoneAt(row: number, col: number): Zone {
-    let zone = NO_ZONE;
-    for (const slot of this.#memory[row]!.slice(0, col)) zone = nextZone(zone, slot);
-    return zone;
-  }
-
   /** A space of the current set and attributes, for CAN. Not a delimiter. */
   #blank(): Slot {
     const { g1, fg, blink, inverse } = this.#state;
-    if (g1) return { ...BLACK, fg, blink, bg: this.#latent?.bg ?? this.#zoneAt(this.#row, this.#col).bg };
+    if (g1) return { ...BLACK, fg, blink, bg: this.#latent?.bg ?? this.#serial.bg };
     return { ...EMPTY, fg, inverse };
   }
 
@@ -345,8 +347,11 @@ class Terminal {
     const col = this.#col;
     // A space received after zone attributes is a delimiter: it starts a zone with them (STUM 1B, §1.2.4.3).
     const delimiter = char === ' ' && this.#latent !== null;
-    const zone = delimiter ? { ...this.#zoneAt(row, col), ...this.#latent } : null;
-    if (delimiter) this.#latent = null;
+    const zone = delimiter ? { ...this.#serial, ...this.#latent } : null;
+    if (zone) {
+      this.#serial = zone;
+      this.#latent = null;
+    }
     // Rows 0 and 1 have no double heights; column 40 has no double width (STUM 1B, §1.2.4.2, §1.2.5.3).
     const span = sizeSpan(this.#state.size);
     const height = span.height === 2 && row <= 1 ? 1 : span.height;
@@ -354,7 +359,7 @@ class Terminal {
     const slot: Slot = { ...EMPTY, char, fg, blink, inverse, size: sizeFromSpan(width, height), zone };
     if (this.#insert) this.#shiftRight(row, col, width);
     this.#memory[row]![col] = slot;
-    const covered: Slot = { ...slot, covered: true, zone: null };
+    const covered: Slot = { ...slot, covered: true };
     if (width === 2) this.#memory[row]![col + 1] = covered;
     if (height === 2) this.#memory[row - 1]![col] = covered;
     if (width === 2 && height === 2) this.#memory[row - 1]![col + 1] = covered;
@@ -365,7 +370,8 @@ class Terminal {
   #putMosaic(mask: number): void {
     const { fg, blink, disjoint } = this.#state;
     // A mosaic takes the background received since the last delimiter, and validates it (STUM 1B, §1.2.4.3).
-    const bg = this.#latent?.bg ?? this.#zoneAt(this.#row, this.#col).bg;
+    const bg = this.#latent?.bg ?? this.#serial.bg;
+    this.#serial = { ...this.#serial, bg };
     if (this.#latent?.bg !== undefined) {
       delete this.#latent.bg;
       if (Object.keys(this.#latent).length === 0) this.#latent = null;
@@ -425,6 +431,7 @@ class Terminal {
       this.#col = saved.col;
       this.#state = saved.state;
       this.#latent = saved.latent;
+      this.#serial = saved.serial;
       return;
     }
     this.#row = this.#row === LAST_ROW ? 1 : this.#row + 1;
@@ -434,6 +441,8 @@ class Terminal {
   #separate(): void {
     this.#state = { ...INITIAL_STATE };
     this.#latent = null;
+    // US resets the zone attributes too; they show from the next delimiter (STUM 1B, §1.2.5.3).
+    this.#serial = NO_ZONE;
   }
 
   #home(): void {
@@ -445,7 +454,13 @@ class Terminal {
 
   #moveTo(row: number, col: number): void {
     if (row === 0 && this.#row !== 0) {
-      this.#saved = { row: this.#row, col: this.#col, state: { ...this.#state }, latent: this.#latent && { ...this.#latent } };
+      this.#saved = {
+        row: this.#row,
+        col: this.#col,
+        state: { ...this.#state },
+        latent: this.#latent && { ...this.#latent },
+        serial: this.#serial,
+      };
     } else if (row !== 0) {
       this.#saved = null;
     }
@@ -805,11 +820,19 @@ class Writer {
     this.#cursor += col === COLS - 1 || height !== span.height ? 1 : span.width;
   }
 
-  /** A space that starts a zone with the background and underline of `cell`, given the zone before it. */
-  #delimiter(cell: Cell, before: Zone): void {
-    if (cell.bg !== before.bg) this.out.push(ESC, 0x50 + cell.bg);
+  /**
+   * A space that starts a zone with the background and underline of `cell`. `left` is the zone to its left.
+   * The Minitel gives a delimiter the zone attributes it last received (`#zone`), not those of the zone to
+   * its left, which differ after a BS (STUM 1B, §1.2.4.3): an attribute that differs from either is sent,
+   * so the stream reads the same both ways.
+   */
+  #delimiter(cell: Cell, left: Zone): void {
+    const register = this.#zone;
+    const bg = cell.bg !== register.bg || cell.bg !== left.bg;
+    if (bg) this.out.push(ESC, 0x50 + cell.bg);
     // At least one zone attribute, even unchanged: it is what makes the space a delimiter (STUM 1B, §1.2.4.3).
-    if (cell.underline !== before.underline || cell.bg === before.bg) this.out.push(ESC, cell.underline ? 0x5a : 0x59);
+    const underline = cell.underline !== register.underline || cell.underline !== left.underline;
+    if (underline || !bg) this.out.push(ESC, cell.underline ? 0x5a : 0x59);
     this.out.push(SP);
     this.#zone = { bg: cell.bg, underline: cell.underline, masked: false };
   }
