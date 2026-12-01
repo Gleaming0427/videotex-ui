@@ -124,7 +124,7 @@ Both renderers draw the same picture, dot for dot, and support progressive displ
 | Component | Main props | Notes |
 | --- | --- | --- |
 | `Title` | `children`, `level` (2), `size` (`'double-size'`), `fg` (`'yellow'`), `bg`, `blink`, `row`, `col` | A heading. Double heights grow upwards from `row` |
-| `StatusRow` | `left`, `message`, `right`, `fg` (`'cyan'`), `messageFg` (`'yellow'`) | Row 0 on a screen. The message is announced to screen readers |
+| `StatusRow` | `left`, `message`, `right`, `fg` (`'cyan'`), `messageFg` (`'yellow'`) | Row 0 on a screen, columns 1 to 36: a Minitel shows its own state in columns 37 to 40. The message is announced to screen readers |
 | `Menu` | `items`, `onSelect(index)`, `start` (1), `fg`, `numberFg`, `row`, `col`, `spacing` (1) | Arrow keys move, a digit jumps to its item, Enter or a click chooses. The focused item shows in inverse |
 | `InputField` | `label`, `size`, `value` / `defaultValue`, `onChange`, `onSubmit`, `type` (`'text'` or `'digits'`), `autoFocus`, `row`, `col` | On a screen: dots and a blinking cursor over a transparent native input. Enter, Escape, Page Up and Page Down still reach `FunctionKeys` while typing, unless `onSubmit` handles Enter |
 | `Frame` | `title`, `fg` (`'cyan'`), `fill`, `row`, `col`, `height`, `width`, `children` | A mosaic border. On a screen, children keep screen coordinates |

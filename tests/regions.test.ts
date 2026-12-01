@@ -58,17 +58,26 @@ describe('titleRegion', () => {
 });
 
 describe('statusRegion', () => {
-  it('fills row 0 with the name, a centered message and the right part', () => {
+  it('fills columns 1 to 36 of row 0 with the name, a centered message and the right part', () => {
     const [row] = text(statusRegion({ left: 'SERVICE', message: 'Hello', right: '1/4' }).cells);
-    expect(row).toHaveLength(40);
+    expect(row).toHaveLength(36);
     expect(row!.slice(1, 8)).toBe('SERVICE');
     expect(row!.slice(17, 22)).toBe('Hello');
-    expect(row!.slice(36, 39)).toBe('1/4');
+    expect(row!.slice(33, 36)).toBe('1/4');
   });
 
   it('keeps a blank column between the message and the texts around it', () => {
+    const [row] = text(statusRegion({ left: 'VIDEOTEX-UI', message: 'Type 1 to 5', right: '0.00 F/min' }).cells);
+    expect(row).toBe(' VIDEOTEX-UI  Type 1 to 5 0.00 F/min');
+  });
+
+  it('leaves columns 37 to 40 to the terminal, even for long texts', () => {
+    const long = statusRegion({ message: 'A message much longer than the thirty-six columns' });
+    expect(long.cells[0]).toHaveLength(36);
+    expect(text(long.cells)[0]).toBe('A message much longer than the thirt');
+    // Without room, the message stays whole and covers the right part.
     const [row] = text(statusRegion({ left: 'VIDEOTEX-UI', message: 'Trains selected', right: '0.00 F/min' }).cells);
-    expect(row).toBe(' VIDEOTEX-UI Trains selected 0.00 F/min ');
+    expect(row!.slice(13, 28)).toBe('Trains selected');
   });
 });
 

@@ -17,7 +17,7 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 | Topic | Value in the code | Where | Source | Status |
 | --- | --- | --- | --- | --- |
 | Grid | 40 columns × 25 rows (00 to 24) | `grid.ts` | STUM 1-3 §2.2.1; Wikipédia | Verified |
-| Row 0 | Service row for network messages: columns 1–36 for messages, 37–40 for the terminal status | `grid.ts`, `StatusRow` | STUM 1-3 §2.2.1, §2.4.4 | Verified. `StatusRow` writes its right-hand text in that status zone |
+| Row 0 | Service row for network messages: columns 1–36 for messages, 37–40 for the terminal status ("F" or "C" in column 39) | `regions.ts` (`STATUS_COLS`), `StatusRow` | STUM 1-3 §2.2.1, §2.4.4 | Verified. `StatusRow` keeps to columns 1–36 (fixed on 2026-12-01: its right-hand text ended in column 39, where a Minitel and MiEdit draw their state letter) |
 | Row 0 overflow | Every character after the 40th is shown in column 40 | `builder.ts` | STUM 2-2 §1.2.5.3 | Verified (fixed on 2026-11-27: was dropped) |
 | Cell | 8 × 10 dots in 40-column mode; a glyph is usually 5 × 7 dots | `grid.ts` | STUM 1-3 §2.2.2 | Verified. The screen size of 320 × 250 dots follows from it |
 | Line wrap | The 41st character of a row goes to the first column of the next row | `builder.ts` | STUM 2-2 §1.2.5.3 | Verified |

@@ -45,23 +45,30 @@ export interface StatusOptions {
 }
 
 /**
- * Row 0: service name on the left, a centered message, something on the right. The message keeps a
- * blank column on each side; when there is no room for it, it covers the right part.
+ * Columns of row 0 open to the service: 1 to 36. Columns 37 to 40 belong to the terminal, which shows its
+ * state there, such as the "F" or "C" of column 39 (STUM 1B, part 1, ch. 3, "La rangée 00").
+ */
+export const STATUS_COLS = 36;
+
+/**
+ * Row 0, columns 1 to 36: service name on the left, a centered message, something on the right, which
+ * ends in column 36. The message keeps a blank column on each side; when there is no room for it, it
+ * covers the right part. Texts are cut at column 36.
  */
 export function statusRegion(options: StatusOptions): Region {
   const { left = '', message = '', right = '', fg = 'cyan', messageFg = 'yellow' } = options;
   const b = new PageBuilder();
-  const rightCol = Math.max(0, COLS - 1 - length(right));
-  if (left) b.moveTo(0, 1).print(left, { fg });
-  if (right) b.moveTo(0, rightCol).print(right, { fg });
+  const rightCol = Math.max(0, STATUS_COLS - length(right));
+  if (left) b.moveTo(0, 1).print(clip(left, STATUS_COLS - 1), { fg });
+  if (right) b.moveTo(0, rightCol).print(clip(right, STATUS_COLS), { fg });
   if (message) {
     const first = left ? length(left) + 2 : 0;
-    const last = (right ? rightCol - 1 : COLS) - length(message);
+    const last = (right ? rightCol - 1 : STATUS_COLS) - length(message);
     const centered = Math.floor((COLS - length(message)) / 2);
-    const col = Math.max(first, Math.min(centered, last));
-    b.moveTo(0, Math.min(col, COLS - 1)).print(message, { fg: messageFg });
+    const col = Math.max(0, Math.min(Math.max(first, Math.min(centered, last)), STATUS_COLS - 1));
+    b.moveTo(0, col).print(clip(message, STATUS_COLS - col), { fg: messageFg });
   }
-  return { top: 0, left: 0, cells: cropPage(b.build(), 0, 0, 1, COLS) };
+  return { top: 0, left: 0, cells: cropPage(b.build(), 0, 0, 1, STATUS_COLS) };
 }
 
 export interface FieldOptions {

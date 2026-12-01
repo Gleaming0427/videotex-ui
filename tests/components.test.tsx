@@ -111,7 +111,7 @@ describe('StatusRow', () => {
   it('announces its message, on a screen and on its own', () => {
     const screen = onScreen(<StatusRow left="SERVICE" message="Saved" right="1/4" />);
     expect(screen.getByRole('status').textContent).toBe('Saved');
-    expect(screen.container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(40);
+    expect(screen.container.querySelectorAll('.vtx-layer .vtx-cell')).toHaveLength(36);
     screen.unmount();
     const alone = render(<StatusRow left="SERVICE" message="Saved" />);
     expect(alone.getByRole('status').textContent).toBe('Saved');

@@ -11,7 +11,7 @@ export interface StatusRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   left?: string;
   /** Centered and announced to screen readers when it changes. */
   message?: string;
-  /** A page number, a price… */
+  /** A page number, a price… On a screen it ends in column 36. */
   right?: string;
   /** Default: 'cyan'. */
   fg?: ColorInput;
@@ -19,7 +19,10 @@ export interface StatusRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   messageFg?: ColorInput;
 }
 
-/** The Minitel service row: row 0 on a screen, a status bar elsewhere. */
+/**
+ * The Minitel service row: row 0 on a screen, a status bar elsewhere. On a screen it keeps to columns
+ * 1 to 36: columns 37 to 40 belong to the terminal, which shows its state there.
+ */
 export function StatusRow({
   left = '',
   message = '',
