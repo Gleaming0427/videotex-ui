@@ -42,10 +42,10 @@ export function Service({ state, dispatch, shown, labels }: ServiceProps) {
       <StatusRow left="VIDEOTEX-UI" message={state.message} right={statusRight(page)} />
       {page === 'home' ? (
         <>
-          <Title row={3} col={2} bg="blue">
+          <Title level={3} row={3} col={2} bg="blue">
             {TITLES.home}
           </Title>
-          <Title level={3} row={16} col={2} size="double-height" fg="cyan">
+          <Title level={4} row={16} col={2} size="double-height" fg="cyan">
             MAIN MENU
           </Title>
           <Menu row={18} col={2} items={MENU_ITEMS} aria-label="Main menu" onSelect={(index) => dispatch({ type: 'open', index })} />
@@ -61,11 +61,11 @@ export function Service({ state, dispatch, shown, labels }: ServiceProps) {
           />
         </>
       ) : page === 'messages' ? (
-        <BigText level={2} row={1} col={2} bg="blue">
+        <BigText level={3} row={1} col={2} bg="blue">
           {TITLES.messages}
         </BigText>
       ) : (
-        <Title row={3} col={2} size="double-height" bg="blue">
+        <Title level={3} row={3} col={2} size="double-height" bg="blue">
           {TITLES[page]}
         </Title>
       )}

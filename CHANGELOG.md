@@ -2,6 +2,12 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
+## Unreleased
+
+### Fixed
+
+- `TextArea` used on its own: a row of dots no longer shows above the first line.
+
 ## 0.2.0 (2026-12-01)
 
 ### Added

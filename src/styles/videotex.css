@@ -412,7 +412,10 @@
   white-space: pre-wrap;
   word-break: break-all;
   background-image: radial-gradient(circle at 50% 92%, currentColor 1px, transparent 1.5px);
-  background-position: 0.3em 0.1em;
+  /* One row of dots per line, from the first line: nothing in the padding. */
+  background-origin: content-box;
+  background-clip: content-box;
+  background-position: 0 0;
   background-size: 1ch 1.5em;
   background-repeat: repeat;
 }

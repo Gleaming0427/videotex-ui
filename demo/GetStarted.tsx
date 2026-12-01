@@ -1,0 +1,69 @@
+import { CopyButton } from './CopyButton';
+import { CHANGELOG, DOCS, docs, INSTALL, ISSUES, SHADCN, SPECS } from './links';
+
+const EXAMPLE = `import { FunctionKeys, Menu, PageBuilder, Screen, Title } from 'videotex-ui';
+import 'videotex-ui/styles.css';
+
+const background = new PageBuilder()
+  .fill(1, 0, 3, 40, { bg: 'blue' })
+  .moveTo(23, 2).print('Your choice, then ').print(' Send ', { inverse: true, fg: 'green' })
+  .build();
+
+export function Home() {
+  return (
+    <>
+      <Screen page={background} crt baud={1200} aria-label="My service">
+        <Title row={3} col={2} bg="blue">MY SERVICE</Title>
+        <Menu row={6} col={2} items={['News', 'Weather']} onSelect={(index) => console.log(index)} />
+      </Screen>
+      <FunctionKeys shortcuts onSend={() => console.log('Send')} />
+    </>
+  );
+}`;
+
+function Command({ text, what }: { text: string; what: string }) {
+  return (
+    <div className="demo-command">
+      <code>{text}</code>
+      <CopyButton text={text} what={what} />
+    </div>
+  );
+}
+
+export function GetStarted() {
+  return (
+    <section className="demo-start" aria-labelledby="start-heading">
+      <h2 id="start-heading">Get started</h2>
+      <p className="demo-note">React 18 or later. The package has no other dependency.</p>
+      <h3>With npm</h3>
+      <Command text={INSTALL} what="the npm command" />
+      <div className="demo-code-block">
+        <pre>
+          <code>{EXAMPLE}</code>
+        </pre>
+        <CopyButton text={EXAMPLE} what="the example" />
+      </div>
+      <h3>With the shadcn CLI</h3>
+      <p className="demo-note">
+        Copies the source of every component into <code>components/videotex/</code>.{' '}
+        <a href={docs('with-the-shadcn-cli')}>One component at a time</a> works too.
+      </p>
+      <Command text={SHADCN} what="the shadcn command" />
+      <h3>Read more</h3>
+      <ul className="demo-links">
+        <li>
+          <a href={DOCS}>Documentation</a>: every component and prop, the page builder, the renderers
+        </li>
+        <li>
+          <a href={docs('videotex-streams-vdt')}>Videotex streams</a>: read and write .vdt files
+        </li>
+        <li>
+          <a href={SPECS}>Specifications</a>: each value and its source in the Minitel 1B specifications
+        </li>
+        <li>
+          <a href={CHANGELOG}>Changelog</a> and <a href={ISSUES}>issues</a>
+        </li>
+      </ul>
+    </section>
+  );
+}
