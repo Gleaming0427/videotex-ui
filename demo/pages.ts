@@ -13,8 +13,8 @@ import {
   type Page,
 } from '../src';
 
-/** Pages reached with Next and Back. The home page lists the other four, numbered 1 to 4. */
-export const SEQUENCE = ['home', 'components', 'mosaics', 'palette', 'keys'] as const;
+/** Pages reached with Next and Back. The home page lists the other five, numbered 1 to 5. */
+export const SEQUENCE = ['home', 'components', 'mosaics', 'palette', 'keys', 'messages'] as const;
 export type PageName = (typeof SEQUENCE)[number] | 'guide' | 'picture';
 
 export const TITLES: Readonly<Record<PageName, string>> = {
@@ -23,11 +23,35 @@ export const TITLES: Readonly<Record<PageName, string>> = {
   mosaics: 'MOSAICS',
   palette: '8-COLOR PALETTE',
   keys: 'FUNCTION KEYS',
+  messages: 'MESSAGES',
   guide: 'GUIDE',
   picture: 'YOUR PICTURE',
 };
 
-export const MENU_ITEMS = ['Components', 'Mosaics', '8-color palette', 'Function keys'];
+export const MENU_ITEMS = ['Components', 'Mosaics', '8-color palette', 'Function keys', 'Messages'];
+
+/** Listed on the components page. */
+export const COMPONENT_NAMES = [
+  'Screen',
+  'FunctionKeys',
+  'Title',
+  'BigText',
+  'StatusRow',
+  'KeyHint',
+  'Menu',
+  'InputField',
+  'TextArea',
+  'Table',
+  'ProgressBar',
+  'Frame',
+  'Divider',
+  'Mosaic',
+];
+
+/** Messages kept on the messages page, newest first. */
+export const SENT_LIMIT = 5;
+/** Progress added at each step of the fake sending, in percent. */
+export const SENDING_STEP = 10;
 
 export interface DemoState {
   readonly page: PageName;
@@ -39,6 +63,13 @@ export interface DemoState {
   readonly message: string;
   /** Bumped by Repeat to draw the page again. */
   readonly replay: number;
+  /** Message typed on the messages page. */
+  readonly draft: string;
+  /** Messages sent, newest first. */
+  readonly sent: readonly string[];
+  /** Progress of the message being sent, in percent; 100 once it is sent. */
+  readonly progress: number;
+  readonly sending: boolean;
 }
 
 export type DemoAction =
@@ -46,9 +77,23 @@ export type DemoAction =
   | { readonly type: 'input'; readonly value: string }
   | { readonly type: 'open'; readonly index: number }
   /** Shows the picture made with the converter. */
-  | { readonly type: 'picture' };
+  | { readonly type: 'picture' }
+  /** The message typed on the messages page. */
+  | { readonly type: 'draft'; readonly value: string }
+  /** One step of the sending of the message. */
+  | { readonly type: 'progress' };
 
-export const INITIAL_STATE: DemoState = { page: 'home', from: 'home', choice: '', message: '', replay: 0 };
+export const INITIAL_STATE: DemoState = {
+  page: 'home',
+  from: 'home',
+  choice: '',
+  message: '',
+  replay: 0,
+  draft: '',
+  sent: [],
+  progress: 0,
+  sending: false,
+};
 
 export function reduce(state: DemoState, action: DemoAction): DemoState {
   // The guide and the picture page are side trips: Back returns to the page they were opened from.
@@ -64,6 +109,22 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
 
   if (action.type === 'input') {
     return state.page === 'home' ? { ...state, choice: action.value, message: '' } : state;
+  }
+  if (action.type === 'draft') {
+    return state.sending ? state : { ...state, draft: action.value, message: '' };
+  }
+  if (action.type === 'progress') {
+    if (!state.sending) return state;
+    const progress = Math.min(100, state.progress + SENDING_STEP);
+    if (progress < 100) return { ...state, progress };
+    return {
+      ...state,
+      progress,
+      sending: false,
+      sent: [state.draft, ...state.sent].slice(0, SENT_LIMIT),
+      draft: '',
+      message: 'Message sent',
+    };
   }
   if (action.type === 'picture') return go('picture');
   if (action.type === 'open') {
@@ -86,13 +147,20 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     case 'repeat':
       return { ...state, message: '', replay: state.replay + 1 };
     case 'cancel':
+      if (state.page === 'messages') return state.sending ? state : { ...state, draft: '', message: '' };
       return { ...state, choice: '', message: '' };
     case 'correction':
+      if (state.page === 'messages') return state.sending ? state : { ...state, draft: [...state.draft].slice(0, -1).join(''), message: '' };
       return { ...state, choice: state.choice.slice(0, -1), message: '' };
     case 'send': {
+      if (state.page === 'messages') {
+        if (state.sending) return state;
+        if (state.draft.trim() === '') return say('Type a message');
+        return { ...state, sending: true, progress: 0, message: 'Sending' };
+      }
       if (state.page !== 'home') return say('Nothing to send');
       const target = SEQUENCE[Number(state.choice)];
-      return state.choice !== '' && target && target !== 'home' ? go(target) : say('Type 1 to 4');
+      return state.choice !== '' && target && target !== 'home' ? go(target) : say(`Type 1 to ${SEQUENCE.length - 1}`);
     }
   }
 }
@@ -109,13 +177,15 @@ export function buildPage(page: PageName): Page {
     case 'home':
       return homePage();
     case 'components':
-      return componentsPage();
+      return contentPage().build();
     case 'mosaics':
       return mosaicsPage();
     case 'palette':
       return palettePage();
     case 'keys':
-      return keysPage();
+      return contentPage().build();
+    case 'messages':
+      return messagesPage();
     case 'guide':
       return guidePage();
     case 'picture':
@@ -125,16 +195,36 @@ export function buildPage(page: PageName): Page {
 
 // Shared parts
 
-/** Blue title band (rows 1 to 3) and the key hints at the bottom. */
+/** Blue title band (rows 1 to 3). The line and the key hints below row 21 are components (see Service). */
 function contentPage(): PageBuilder {
   const b = new PageBuilder();
   b.fill(1, 0, 3, 40, { bg: 'blue' });
-  b.moveTo(22, 0).mosaic(Array(40).fill(0b001100), { fg: 'blue' });
-  b.moveTo(23, 2).print(' Next ', { inverse: true }).print(' next page  ', { fg: 'cyan' });
-  b.print(' Back ', { inverse: true }).print(' previous', { fg: 'cyan' });
-  b.moveTo(24, 2).print(' Index ', { inverse: true }).print(' main menu  ', { fg: 'cyan' });
-  b.print(' Guide ', { inverse: true }).print(' help', { fg: 'cyan' });
   return b;
+}
+
+/** Key hints of rows 23 and 24: key, what it does, row, column. */
+export type Hint = readonly [FunctionKeyName, string, number, number];
+
+/**
+ * Two hints per row, the second at column 21: room for the French names of the keys as well
+ * (' Annulation  clear' ends at column 38).
+ */
+export function hintsFor(page: PageName): readonly Hint[] {
+  if (page === 'home') return [];
+  if (page === 'messages') {
+    return [
+      ['send', 'send', 23, 2],
+      ['correction', 'erase', 23, 21],
+      ['index', 'menu', 24, 2],
+      ['cancel', 'clear', 24, 21],
+    ];
+  }
+  return [
+    ['next', 'next page', 23, 2],
+    ['back', 'previous', 23, 21],
+    ['index', 'menu', 24, 2],
+    ['guide', 'help', 24, 21],
+  ];
 }
 
 // Home
@@ -195,27 +285,6 @@ function homePage(): Page {
 
 // Content pages
 
-function componentsPage(): Page {
-  const b = contentPage();
-  const items: [string, string, ColorName][] = [
-    ['Screen', 'ready', 'green'],
-    ['FunctionKeys', 'ready', 'green'],
-    ['Title', 'ready', 'green'],
-    ['StatusRow', 'ready', 'green'],
-    ['Menu', 'ready', 'green'],
-    ['InputField', 'ready', 'green'],
-    ['Frame', 'ready', 'green'],
-    ['Mosaic', 'ready', 'green'],
-  ];
-  items.forEach(([name, status, color], i) => {
-    b.moveTo(6 + i * 2, 3)
-      .print(name)
-      .print(` ${'.'.repeat(22 - name.length)}`, { fg: 'blue' })
-      .print(` ${status}`, { fg: color });
-  });
-  return b.build();
-}
-
 function mosaicsPage(): Page {
   const b = contentPage();
   b.moveTo(5, 2).print('64 characters of 2 x 3 sixels:');
@@ -249,18 +318,19 @@ const SHORT_KEY_NAMES: Readonly<Record<string, string>> = {
   Backspace: 'Bksp',
 };
 
-function keysPage(): Page {
-  const b = contentPage();
-  b.moveTo(5, 2).print('Key', { fg: 'cyan' });
-  b.moveTo(5, 14).print('On a Minitel', { fg: 'cyan' });
-  b.moveTo(5, 29).print('Keyboard', { fg: 'cyan' });
-  FUNCTION_KEYS.forEach((key, i) => {
-    const row = 7 + i * 2;
+/** Rows of the table on the function keys page: name, name on a Minitel, keyboard shortcut. */
+export function keyRows(): string[][] {
+  return FUNCTION_KEYS.map((key) => {
     const shortcut = DEFAULT_SHORTCUTS[key];
-    b.moveTo(row, 2).print(FUNCTION_KEY_LABELS.en[key], { fg: 'yellow' });
-    b.moveTo(row, 14).print(FUNCTION_KEY_LABELS.fr[key], { fg: 'green' });
-    b.moveTo(row, 29).print(SHORT_KEY_NAMES[shortcut] ?? shortcut);
+    return [FUNCTION_KEY_LABELS.en[key], FUNCTION_KEY_LABELS.fr[key], SHORT_KEY_NAMES[shortcut] ?? shortcut];
   });
+}
+
+/** Title band on rows 1 to 4, for the big text. The text area, the bar and the table are components. */
+function messagesPage(): Page {
+  const b = new PageBuilder();
+  b.fill(1, 0, 4, 40, { bg: 'blue' });
+  b.moveTo(6, 2).print('Your message, then ').print(' Send ', { inverse: true, fg: 'green' });
   return b.build();
 }
 
@@ -271,7 +341,7 @@ function guidePage(): Page {
     [
       'A fictional Videotex service.',
       '',
-      'Main menu: type 1 to 4 then Send,',
+      'Main menu: type 1 to 5 then Send,',
       'or pick an entry.',
       'Next and Back turn the pages.',
       'Index: back to the main menu.',

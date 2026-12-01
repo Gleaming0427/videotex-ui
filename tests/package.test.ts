@@ -37,6 +37,12 @@ describe('shadcn registry', () => {
       'input-field',
       'menu',
       'mosaic',
+      'key-hint',
+      'progress-bar',
+      'big-text',
+      'table',
+      'divider',
+      'text-area',
       'videotex-ui',
     ]);
   });

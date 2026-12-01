@@ -236,7 +236,7 @@
   list-style: none;
 }
 
-.vtx-layer :where(button, input) {
+.vtx-layer :where(button, input, textarea) {
   display: block;
   margin: 0;
   padding: 0;
@@ -246,6 +246,7 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+  resize: none;
 }
 
 .vtx-layer :focus-visible { outline: var(--vtx-px) solid var(--vtx-c3); outline-offset: var(--vtx-px); }
@@ -339,7 +340,7 @@
   .vtx-key { transition: none; }
 }
 
-/* InputField on a screen: cells drawn under a transparent native input */
+/* InputField and TextArea on a screen: cells drawn under a transparent native input */
 
 .vtx-field-on-screen { position: relative; display: block; }
 
@@ -400,6 +401,22 @@
 
 .vtx-field:focus-visible { outline: 2px solid var(--vtx-c3); outline-offset: 2px; }
 
+/* TextArea: a row of dots under each line, below the descenders (at 1.38em of a 1.5em line);
+   the text wraps character by character, as on a screen. */
+.vtx-textarea {
+  display: block;
+  height: calc(var(--vtx-field-rows, 3) * 1.5em);
+  line-height: 1.5;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background-image: radial-gradient(circle at 50% 92%, currentColor 1px, transparent 1.5px);
+  background-position: 0.3em 0.1em;
+  background-size: 1ch 1.5em;
+  background-repeat: repeat;
+}
+
 .vtx-menu {
   display: grid;
   justify-items: start;
@@ -459,3 +476,87 @@
   line-height: 0;
   background-color: var(--vtx-c0);
 }
+
+/* BigText used on its own: the mosaic cells, at --vtx-px per dot */
+
+.vtx-big-text {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+}
+
+/* KeyHint used on its own */
+
+.vtx-key-hint {
+  display: inline-block;
+  margin: 0;
+  padding: 0.1em 0.3em;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+button.vtx-key-hint { cursor: pointer; }
+.vtx-key-hint-key { padding: 0 0.4em; font: inherit; }
+button.vtx-key-hint:hover .vtx-key-hint-key { text-decoration: underline; }
+.vtx-key-hint:focus-visible { outline: 2px solid var(--vtx-c3); outline-offset: 2px; }
+
+/* ProgressBar used on its own: the same half-cell steps as on a screen */
+
+.vtx-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  padding: 0.1em 0.3em;
+}
+
+.vtx-progress-track {
+  display: block;
+  width: calc(var(--vtx-progress-size, 20) * 1ch);
+  height: 1em;
+}
+
+.vtx-progress-fill { display: block; height: 100%; }
+
+/* Table used on its own */
+
+.vtx-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.vtx-table caption { padding: 0 0 0.2em; text-align: left; }
+
+.vtx-table :is(th, td) {
+  padding: 0;
+  font-weight: normal;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.vtx-table :is(th, td):not(:last-child) { padding-right: calc(var(--vtx-table-gap, 1) * 1ch); }
+.vtx-table .vtx-table-right { text-align: right; }
+.vtx-table-leading { display: flex; gap: 1ch; overflow: hidden; }
+.vtx-table-leader { flex: 1; min-width: 0; overflow: hidden; }
+
+/* Divider used on its own. One dot of the font is 0.1em. */
+
+.vtx-divider {
+  display: block;
+  height: 0.4em;
+  margin: 0.3em 0;
+  border: 0;
+  background-color: currentColor;
+}
+
+.vtx-divider-thick { height: 1em; margin: 0.1em 0; }
+
+/* Disjoint mosaics: each sixel loses its left column and its bottom row of dots. */
+.vtx-divider-disjoint {
+  background: repeating-linear-gradient(90deg, transparent 0 0.1em, currentColor 0.1em 0.4em);
+}
+
+.vtx-divider-thin.vtx-divider-disjoint { height: 0.3em; }

@@ -2,22 +2,17 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import {
   decodeVideotex,
   DEFAULT_SHORTCUTS,
-  Frame,
   FUNCTION_KEY_LABELS,
   FUNCTION_KEYS,
   FunctionKeys,
-  InputField,
-  Menu,
   MINITEL_BAUD,
-  Mosaic,
   Screen,
-  StatusRow,
-  Title,
   type Page,
   type PaletteName,
 } from '../src';
 import { MosaicConverter, type Picture } from './MosaicConverter';
-import { buildPage, INITIAL_STATE, MENU_ITEMS, reduce, statusRight, TITLES, type DemoAction } from './pages';
+import { buildPage, INITIAL_STATE, reduce, type DemoAction } from './pages';
+import { Service } from './Service';
 import { playKey } from './sound';
 import { TwoModes } from './TwoModes';
 
@@ -40,7 +35,9 @@ export function App() {
   });
   // Every key and every typed digit beeps when the sound is on.
   const dispatch = useCallback((action: DemoAction) => {
-    if (soundRef.current && (action.type === 'key' || action.type === 'input' || action.type === 'open')) playKey();
+    if (soundRef.current && (action.type === 'key' || action.type === 'input' || action.type === 'draft' || action.type === 'open')) {
+      playKey();
+    }
     update(action);
   }, []);
   const page = useMemo(() => buildPage(state.page), [state.page]);
@@ -56,6 +53,13 @@ export function App() {
   const imports = useRef(0);
   const revealKey = imported ? `vdt:${imported.id}` : `${state.page}:${state.replay}`;
   const [displayed, setDisplayed] = useState<string | null>(null);
+
+  // The message of the messages page is "sent" in steps of 10 %, one every 150 ms.
+  useEffect(() => {
+    if (!state.sending) return;
+    const timer = setInterval(() => update({ type: 'progress' }), 150);
+    return () => clearInterval(timer);
+  }, [state.sending]);
 
   // A digit typed outside any field goes to the input field of the home page.
   useEffect(() => {
@@ -88,46 +92,7 @@ export function App() {
           onRevealEnd={() => setDisplayed(revealKey)}
           aria-label={imported ? `Videotex file ${imported.name}` : 'Fictional Videotex service'}
         >
-          {!imported && (
-            <>
-              <StatusRow left="VIDEOTEX-UI" message={state.message} right={statusRight(state.page)} />
-              {state.page === 'home' ? (
-                <>
-                  <Title row={3} col={2} bg="blue">
-                    {TITLES.home}
-                  </Title>
-                  <Title level={3} row={16} col={2} size="double-height" fg="cyan">
-                    MAIN MENU
-                  </Title>
-                  <Menu
-                    row={18}
-                    col={2}
-                    items={MENU_ITEMS}
-                    aria-label="Main menu"
-                    onSelect={(index) => dispatch({ type: 'open', index })}
-                  />
-                  <InputField
-                    row={23}
-                    col={15}
-                    size={1}
-                    type="digits"
-                    label="Your choice, 1 to 4"
-                    value={state.choice}
-                    onChange={(value) => dispatch({ type: 'input', value })}
-                    autoFocus
-                  />
-                </>
-              ) : (
-                <Title row={3} col={2} size="double-height" bg="blue">
-                  {TITLES[state.page]}
-                </Title>
-              )}
-              {state.page === 'guide' && <Frame row={5} col={1} height={14} width={38} title="HOW IT WORKS" />}
-              {state.page === 'picture' && shown && (
-                <Mosaic row={5} col={0} cols={40} rows={16} src={shown.url} dither={shown.dither} alt={`${shown.name}, as a mosaic`} />
-              )}
-            </>
-          )}
+          {!imported && <Service state={state} dispatch={dispatch} shown={shown} labels={labels} />}
         </Screen>
         <FunctionKeys
           shortcuts
@@ -142,7 +107,7 @@ export function App() {
 
       <ul className="demo-shortcuts" aria-label="Keyboard shortcuts">
         <li>
-          <kbd>1</kbd>–<kbd>4</kbd> menu choice
+          <kbd>1</kbd>–<kbd>5</kbd> menu choice
         </li>
         {FUNCTION_KEYS.map((key) => (
           <li key={key}>

@@ -6,6 +6,14 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 
 ### Added
 
+- Six components, each one usable on a screen and on its own, with its shadcn registry item:
+  - `KeyHint`: a function key hint, as at the bottom of Minitel pages, the key name in inverse (green for Send) then what it does; a button with `onPress`.
+  - `ProgressBar`: a progress bar drawn with mosaic characters, moving by half a cell, announced as a `progressbar`.
+  - `BigText`: big text drawn with mosaic characters from the font, one sixel per dot, 3 × 4 cells per character; a heading with `level`.
+  - `Table`: rows and columns of text, with headers, right alignment, column colors and dot leaders; screen readers get a real table with the full texts.
+  - `Divider`: a horizontal line of mosaics, thin, thick or dashed (disjoint).
+  - `TextArea`: a multi-line input zone that wraps character by character and refuses line breaks, so Enter still reaches `FunctionKeys`.
+- Core functions behind them: `keyHintRegion`, `progressRegion`, `progressSteps`, `progressPercent`, `bigTextMasks`, `bigTextRegion`, `tableRegion`, `tableWidth`, `dividerRegion`, `textAreaRegion`. `bigTextMasks(text)` also writes big text into a page with `PageBuilder.mosaicBlock`.
 - Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, 134 characters: ASCII, the French accented lowercase letters (à â ä ç è é ê ë î ï ô ö ù û ü), œ, Œ, the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕), the arrows and a few signs (£ § « ° ± · » × ß ÷ ’ €). It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
 - Canvas renderer: `<Screen renderer="canvas">` draws the exact 320 × 250 dots, scaled up without blur, with progressive display and blinking. It draws the same picture as the DOM screen, dot for dot.
@@ -23,6 +31,10 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 ### Removed
 
 - VT323: the stylesheet no longer names it, and the demo no longer loads it.
+
+### Fixed
+
+- `InputField` on a screen: when the parent changed the value (for example cleared it), the blinking cursor could stay where the old value ended. It now stops at the end of the value.
 
 ## 0.1.1 (2026-11-30)
 

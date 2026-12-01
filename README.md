@@ -37,7 +37,7 @@ import { Screen } from '@/components/videotex/react/Screen';
 import { PageBuilder } from '@/components/videotex/core';
 ```
 
-Items: `screen`, `function-keys`, `title`, `status-row`, `frame`, `input-field`, `menu`, `mosaic`, and `videotex-ui` for all of them. Every item brings the core and the stylesheet; the CLI skips the files you already have. To pin a version, write it in the address: `videotex-ui@0.2.0/r/screen.json`.
+Items: `screen`, `function-keys`, `title`, `status-row`, `frame`, `input-field`, `menu`, `mosaic`, `key-hint`, `progress-bar`, `big-text`, `table`, `divider`, `text-area`, and `videotex-ui` for all of them. Every item brings the core and the stylesheet; the CLI skips the files you already have. To pin a version, write it in the address: `videotex-ui@0.2.0/r/screen.json`.
 
 ### React Server Components
 
@@ -60,7 +60,7 @@ export function Home() {
 }
 ```
 
-The stylesheet embeds **Videotex UI**, the project's own pixel font: 5 × 7 glyphs drawn for the 8 × 10 cell, so every dot lands on whole pixels. It covers ASCII, the French accented lowercase letters, œ and Œ, and a few signs (« » ° £ € × ÷ ± ← ↑ → ↓); other characters fall back to the system's monospace font. It is served with your site, with no request to another server, and it is under the SIL Open Font License 1.1 ([OFL.txt](OFL.txt)). To use another font, change `--vtx-font`, then adjust `--vtx-font-scale` and `--vtx-font-stretch` (1.35 and 1.4 for VT323). `glyphBitmap(char)` gives the dots of a glyph, for your own renderers.
+The stylesheet embeds **Videotex UI**, the project's own pixel font: 5 × 7 glyphs drawn for the 8 × 10 cell, so every dot lands on whole pixels. It covers ASCII, the French accented lowercase letters, œ and Œ, the line drawing of the Minitel (─ ‾ ▏ │ ▕), the arrows (← ↑ → ↓) and a few signs (« » ° £ § ß € × ÷ ± · ’); other characters fall back to the system's monospace font. It is served with your site, with no request to another server, and it is under the SIL Open Font License 1.1 ([OFL.txt](OFL.txt)). To use another font, change `--vtx-font`, then adjust `--vtx-font-scale` and `--vtx-font-stretch` (1.35 and 1.4 for VT323). `glyphBitmap(char)` gives the dots of a glyph, for your own renderers.
 
 ### `PageBuilder`
 
@@ -72,7 +72,7 @@ Writes a page the way a Videotex server does: place the cursor, pick attributes,
 | `attr({ fg, bg, … })` | Changes the attributes of the following writes; `reset()` goes back to the constructor's |
 | `print(text, attrs?)` | Writes text; wraps at column 40 |
 | `mosaic(masks, attrs?)` | Writes mosaic characters (6-bit masks, see `maskFromRows`) |
-| `mosaicBlock(rows, attrs?)` | Writes several rows of mosaics, for example from `bitmapToMasks` |
+| `mosaicBlock(rows, attrs?)` | Writes several rows of mosaics, for example from `bitmapToMasks`, or big text from `bigTextMasks(text)` |
 | `fill(top, left, height, width, attrs?)` | Paints a rectangle |
 | `build()` | Returns the page (frozen) |
 
@@ -105,7 +105,7 @@ Both renderers draw the same picture, dot for dot, and support progressive displ
 
 ### Components on the screen, or on their own
 
-`Title`, `StatusRow`, `Menu`, `InputField`, `Frame` and `Mosaic` work in two ways:
+`Title`, `BigText`, `StatusRow`, `KeyHint`, `Menu`, `InputField`, `TextArea`, `Table`, `ProgressBar`, `Frame`, `Divider` and `Mosaic` work in two ways:
 
 - **On a screen** (faithful mode): as children of `Screen`, placed with `row` and `col`. They are drawn with the same cells as the page, over it, and stay real headings, lists, buttons and inputs for keyboards and screen readers. During a progressive display, their characters are sent with the page, in reading order, and show in turn; they can be used once it has ended.
 - **On their own** (modern mode): anywhere in a page, with the Videotex font and colors, following the page layout.
@@ -116,6 +116,7 @@ Both renderers draw the same picture, dot for dot, and support progressive displ
   <Title row={3} col={2} bg="blue">WELCOME</Title>
   <Menu row={18} col={2} items={['News', 'Weather']} onSelect={open} />
   <InputField row={23} col={15} size={1} type="digits" label="Your choice" value={choice} onChange={setChoice} autoFocus />
+  <KeyHint name="guide" row={24} col={2} onPress={help}>help</KeyHint>
 </Screen>
 <FunctionKeys shortcuts onSend={send} />
 ```
@@ -127,6 +128,28 @@ Both renderers draw the same picture, dot for dot, and support progressive displ
 | `Menu` | `items`, `onSelect(index)`, `start` (1), `fg`, `numberFg`, `row`, `col`, `spacing` (1) | Arrow keys move, a digit jumps to its item, Enter or a click chooses. The focused item shows in inverse |
 | `InputField` | `label`, `size`, `value` / `defaultValue`, `onChange`, `onSubmit`, `type` (`'text'` or `'digits'`), `autoFocus`, `row`, `col` | On a screen: dots and a blinking cursor over a transparent native input. Enter, Escape, Page Up and Page Down still reach `FunctionKeys` while typing, unless `onSubmit` handles Enter |
 | `Frame` | `title`, `fg` (`'cyan'`), `fill`, `row`, `col`, `height`, `width`, `children` | A mosaic border. On a screen, children keep screen coordinates |
+| `BigText` | `children`, `level`, `fg` (`'yellow'`), `bg`, `blink`, `disjoint`, `row`, `col`, `scale` (2) | Mosaic letters drawn from the font, one sixel per dot: 3 × 4 cells per character, 13 per line. A heading with `level`, else a paragraph. `\n` starts a new line |
+| `KeyHint` | `name`, `children`, `labels` (`'en'`), `onPress`, `keyFg`, `fg` (`'cyan'`), `row`, `col` | The key name in inverse (green for Send), then what it does. A button with `onPress`, else text |
+| `TextArea` | `label`, `width`, `rows`, `value` / `defaultValue`, `onChange`, `onSubmit`, `autoFocus`, `row`, `col` | A multi-line zone of `width × rows` characters that wraps character by character. Line breaks are refused: Enter goes to `FunctionKeys` or `onSubmit`. On a screen the arrow keys move by one line of the zone |
+| `Table` | `columns` (`header`, `width`, `align`, `fg`), `rows`, `caption`, `fg`, `headerFg` (`'cyan'`), `leader`, `leaderFg` (`'blue'`), `spacing` (1), `gap` (1), `row`, `col` | Texts longer than their column are cut on the screen; screen readers get a real table with the full texts. `leader="."` draws dot leaders |
+| `ProgressBar` | `label`, `value`, `max` (100), `width` (20), `fg` (`'green'`), `bg` (`'blue'`), `showValue`, `row`, `col` | A `progressbar` for assistive technologies. Moves by half a cell: a mosaic cell has two columns of sixels |
+| `Divider` | `fg` (`'blue'`), `bg`, `thickness` (`'thin'` or `'thick'`), `disjoint`, `row` (22), `col`, `width` (40) | A line of mosaics; `disjoint` breaks it into dashes |
+
+```tsx
+<Screen page={background}>
+  <BigText level={1} row={1} col={2} bg="blue">NEWS</BigText>
+  <Table
+    row={6} col={2} leader="."
+    caption="Trains"
+    columns={[{ header: 'Train', width: 20 }, { header: 'Time', width: 5, align: 'right', fg: 'yellow' }]}
+    rows={[['Lyon', '08:15'], ['Lille', '09:02']]}
+  />
+  <TextArea row={12} col={2} width={36} rows={3} label="Your message" value={text} onChange={setText} />
+  <ProgressBar row={16} col={2} width={30} label="Sending" value={sent} showValue />
+  <Divider row={22} />
+  <KeyHint name="next" row={23} col={2} onPress={next}>next page</KeyHint>
+</Screen>
+```
 
 ### `Mosaic` and the image converter
 
