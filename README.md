@@ -274,6 +274,8 @@ const blob = new Blob([encodeVideotex(page)], { type: 'application/octet-stream'
 
 On a Minitel, the background of text, its underline and masking are zone attributes: they change on a delimiter, the first space after the attribute or a mosaic, and a delimiter is never underlined. `decodeVideotex` follows these rules. `PageBuilder` gives each cell its own attributes, so a page can ask for what a Minitel cannot do, such as a new background starting on a letter at the left edge. `encodeVideotex` then gets as close as it can, and `videotexMismatches` lists the cells that differ. Characters outside the Minitel's sets become a low bar. Not supported: scroll mode, and double-size characters that overlap each other.
 
+Pages written by `encodeVideotex` read back the same in [MiEdit](https://github.com/Zigazou/miedit), a Minitel page editor: the 16 pages of the demo, and 600 random pages except for known cases (characters MiEdit lacks, double width on row 0, overlapping double sizes, inverse double heights over two backgrounds). Details and how to run the check: [docs/SPECS.md](docs/SPECS.md#checked-against-miedit).
+
 ## Development
 
 ```bash
@@ -286,6 +288,7 @@ npm run registry:build   # shadcn registry in r/
 npm run check:package    # packs the package and tries it in a throwaway project (types, Node)
 npm run font             # rebuilds the font in videotex.css from src/core/font.ts (Node 22.18 or later)
 npm run record           # GIF and screenshots in docs/media/ (needs Google Chrome and ffmpeg)
+npm run check:miedit -- path/to/miedit   # reads our .vdt streams with MiEdit's emulator (after npm run build; needs Chrome)
 ```
 
 `npm pack` and `npm publish` build the library and the registry first; `npm publish` also runs the typecheck, the tests and `check:package`, and stops if one fails. The demo is published on GitHub Pages after every change on `main`. Changes go in [CHANGELOG.md](CHANGELOG.md).

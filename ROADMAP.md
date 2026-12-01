@@ -27,7 +27,7 @@ Full fidelity after the test: custom font, Canvas renderer, Videotex streams.
 | --- | --- | --- |
 | 12 | [8 × 10 pixel font](https://github.com/Gleaming0427/videotex-ui/issues/12) | The demo no longer uses VT323. |
 | 13 | [Pixel-exact Canvas renderer](https://github.com/Gleaming0427/videotex-ui/issues/13) | DOM and Canvas renders of the same page look identical. |
-| 14 | [Videotex streams (.vdt)](https://github.com/Gleaming0427/videotex-ui/issues/14) | An exported page reads back identically in miedit. |
+| 14 | [Videotex streams (.vdt)](https://github.com/Gleaming0427/videotex-ui/issues/14) | An exported page reads back identically in miedit. Checked on 2026-12-01 with `scripts/check-miedit.mjs` ([results](docs/SPECS.md#checked-against-miedit)). |
 
 ## Suggested order
 

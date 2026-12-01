@@ -8,6 +8,7 @@ Every technical value used by the core (`src/core`) and the components, with its
 - **[STUM web]** [STUM1B online transcription](https://jbellue.github.io/stum1b/) by jbellue. Derived from the STUM, used to cross-read it, not as an independent source. Its drawings of the C0 and C1, G0, G1 and G2 tables (in its [repository](https://github.com/jbellue/stum1b), `img/p92`, `p100`, `p101`, `p103`) were used for the stream codes of step 14.
 - **[Wikipédia]** [« Minitel »](https://fr.wikipedia.org/wiki/Minitel), French Wikipedia.
 - **[Minitel1B_Hard]** [eserandour/Minitel1B_Hard](https://github.com/eserandour/Minitel1B_Hard), an Arduino library that drives real Minitel 1B terminals (`graphic()` function).
+- **[MiEdit]** [Zigazou/miedit](https://github.com/Zigazou/miedit), a Minitel page editor with its own Minitel emulator (commit `fad284c`, February 2024). Used to read our streams back (see "Checked against MiEdit"), not as a source for the values.
 
 Status: **verified** = stated in the STUM (plus another source when there is one); **our choice** = not in the sources, chosen by us; **simplified** = the STUM rule is known but the code does something simpler.
 
@@ -48,6 +49,8 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 | --- | --- | --- | --- | --- |
 | Character attributes | Foreground color, blinking, height, width, inverse; on mosaics also background color and disjoint | `cell.ts` | STUM 2-2 §1.1.3 | Verified |
 | Zone attributes | Background color (text), masking, underline (text), set by delimiters: the first space after a zone attribute, or a mosaic for the background; a delimiter shows as a space, never underlined or blinking | `videotex.ts`; `cell.ts` | STUM 2-2 §1.1.3, §1.2.4.3 | Verified in `decodeVideotex` and `encodeVideotex`. Simplified in `PageBuilder`: every cell carries its own attributes (see below) |
+| Attributes a delimiter takes | The zone attributes the terminal last received, changed by those received since: "Le logiciel des Minitel ne relit pas la mémoire de page". They are not those of the zone to the left of the delimiter, which differ after BS, HT, LF, VT or CSI. US resets them; they show from the next delimiter | `videotex.ts` | STUM 2-2 §1.2.4.3, §1.2.5.3 | Verified (fixed on 2026-12-01: a delimiter took the zone to its left). The encoder sends every attribute that differs from either, so both readings agree |
+| Double-size delimiter | Written on every position the double size covers: on the row above it starts the same zone | `videotex.ts` | STUM 2-2 §1.1.3, note 2 | Verified (fixed on 2026-12-01: the copy above started no zone) |
 | On mosaics | No size, no inverse; blinking applies; underline means disjoint | `builder.ts` | STUM 2-2 §1.2.4.1 | Verified |
 | Double height | The character is drawn from the bottom: it sits on the cursor row and covers the row above | `builder.ts` | STUM 2-2 §1.2.4.2 | Verified |
 | Rows 0 and 1 | Double height and double size are ignored there; double width is not | `builder.ts` | STUM 2-2 §1.2.4.2 | Verified (fixed on 2026-11-27: double size became double width) |
@@ -76,6 +79,29 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 | Filtering | NUL ignored everywhere; protocol sequences (ESC 0x39, 0x3A, 0x3B and their 1 to 3 bytes) and SEP X skipped; a C0 code inside a sequence ends it and is handled | `videotex.ts` | STUM 2-2 §1.2.7-8; 2-6 (Protocol language) | Verified |
 | Scrolling | Page mode only: past row 24, writing goes back to row 1 | `videotex.ts` | STUM 2-2 §1.2.5.3 | Simplified: scroll mode is not decoded |
 
+### Checked against MiEdit
+
+[Step 14](https://github.com/Gleaming0427/videotex-ui/issues/14) asks for an exported page to read back identically in MiEdit. `scripts/check-miedit.mjs` runs MiEdit's emulator in Chrome on streams made by `encodeVideotex`, and compares what it draws, cell by cell, with `decodeVideotex`: character or mosaic, colors once inverted, underline or disjoint, blinking, and which part of a double size. Row 0, columns 37 to 40 are left out: they belong to the terminal, which shows its state there (STUM 1-3, "La rangée 00"); MiEdit, like a Minitel, draws its "C" or "F" in column 39.
+
+```bash
+npm run build
+npm run check:miedit -- path/to/miedit
+```
+
+Result on 2026-12-01, MiEdit commit `fad284c`:
+
+- the 16 demo pages, as backgrounds and with their components drawn over them: identical;
+- 7 pages, one per feature, and 600 random pages, 300 of them with double sizes, which often overlap: identical, except for the cells below.
+
+| Difference | Why | Who follows the STUM |
+| --- | --- | --- |
+| §, ß, ä, ö, ü show as a low bar in MiEdit | MiEdit's G2 table lacks them (`constant.js`, "g2" states) | videotex-ui (STUM 2-2 §1.2.3.2, schéma 2.8) |
+| Double width on row 0 is drawn at normal width in MiEdit | MiEdit ignores every size on row 0 | videotex-ui: only double height and double size are ignored on rows 0 and 1 (STUM 2-2 §1.2.4.2; row 0 is decoded as Videotex in every mode, STUM 1-3) |
+| Half of a double size whose other half another double size wrote over: MiEdit still shows it, `decodeVideotex` leaves it blank | A `Page` cell cannot hold half a character | MiEdit, as a Minitel memory keeps that half. See "Known simplifications" |
+| Top half of an inverse double height: MiEdit draws it in the background of its own row, videotex-ui in the colors of the bottom half | The renderers draw a double size as one character | MiEdit, when the two rows have different backgrounds. See "Known simplifications" |
+
+Before this check, `decodeVideotex` gave a delimiter the zone to its left, so text written after a cursor move could get another background or underline than in MiEdit, and `encodeVideotex` relied on that reading. The STUM sides with MiEdit (see "Attributes a delimiter takes" above): both were fixed.
+
 ## Function keys
 
 | Topic | Value in the code | Where | Source | Status |
@@ -96,7 +122,8 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 ## Known simplifications
 
 - **Parallel attributes**: in a `Page`, each cell carries its own colors and attributes. A Minitel uses zone attributes for the background, underline and masking, which change on a delimiter. The stream decoder applies them strictly, then stores the result in the cells; the encoder writes the delimiters back ([step 14](https://github.com/Gleaming0427/videotex-ui/issues/14)). `PageBuilder` does not enforce them, so a page can have what a Minitel cannot show (a background change on text with no space before it): `videotexMismatches` lists those cells.
-- **Overlapping double sizes**: writing over part of a double-size character does not clear its other parts. Pages where double-size characters overlap may not re-encode exactly.
+- **Overlapping double sizes**: writing over part of a double-size character does not clear its other parts. Pages where double-size characters overlap may not re-encode exactly. A Minitel keeps showing the half that is left; a `Page` cell cannot hold half a character, so `decodeVideotex` leaves it blank.
+- **Inverse double sizes**: on a Minitel each half of a character is drawn with the background of its own row, so the top half of an inverse double height takes the background of the row above. The renderers draw the whole character in the colors of its bottom half; they differ only when the two rows have different backgrounds at that place.
 - **Font**: Videotex UI (`font.ts`) follows the STUM's 5 × 7 glyph in an 8 × 10 cell ([step 12](https://github.com/Gleaming0427/videotex-ui/issues/12)). Our choices: the glyph shapes, drawn for the project and not taken from a terminal's character generator; the glyph in columns 1 to 5 of the cell, the baseline under row 7, descenders on rows 8 and 9, accents on rows 0 and 1. Characters outside the font fall back to the system's monospace font.
 
 ## Still open

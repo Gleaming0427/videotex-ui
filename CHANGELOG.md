@@ -13,6 +13,7 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
   - `Table`: rows and columns of text, with headers, right alignment, column colors and dot leaders; screen readers get a real table with the full texts.
   - `Divider`: a horizontal line of mosaics, thin, thick or dashed (disjoint).
   - `TextArea`: a multi-line input zone that wraps character by character and refuses line breaks, so Enter still reaches `FunctionKeys`.
+- `npm run check:miedit` (development only, not in the package): reads streams made by `encodeVideotex` with the emulator of MiEdit, a Minitel page editor, and compares them cell by cell. Results in `docs/SPECS.md`.
 - Core functions behind them: `keyHintRegion`, `progressRegion`, `progressSteps`, `progressPercent`, `bigTextMasks`, `bigTextRegion`, `tableRegion`, `tableWidth`, `dividerRegion`, `textAreaRegion`. `bigTextMasks(text)` also writes big text into a page with `PageBuilder.mosaicBlock`.
 - Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, 134 characters: ASCII, the French accented lowercase letters (à â ä ç è é ê ë î ï ô ö ù û ü), œ, Œ, the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕), the arrows and a few signs (£ § « ° ± · » × ß ÷ ’ €). It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
@@ -34,6 +35,8 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 
 ### Fixed
 
+- `decodeVideotex`: a delimiter takes the zone attributes the terminal last received (US, RS and FF reset them), not those of the zone to its left, as the STUM says the Minitel does not read its page memory back. A double-size delimiter now starts its zone on the row above too. Text written after a cursor move could get the wrong background or underline.
+- `encodeVideotex`: a delimiter written back over a space (after BS) states every zone attribute that differs from the last ones sent or from the zone to its left. Streams read back the same in MiEdit, whose emulator follows the STUM on this point.
 - `InputField` on a screen: when the parent changed the value (for example cleared it), the blinking cursor could stay where the old value ended. It now stops at the end of the value.
 
 ## 0.1.1 (2026-11-30)

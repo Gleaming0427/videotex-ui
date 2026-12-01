@@ -59,6 +59,7 @@
     "registry:check": "node scripts/registry.mjs --check",
     "registry:build": "shadcn build registry.json --output r",
     "check:package": "node scripts/check-package.mjs",
+    "check:miedit": "node scripts/check-miedit.mjs",
     "font": "node scripts/font.mjs",
     "font:check": "node scripts/font.mjs --check",
     "prepack": "npm run build && npm run registry:check && npm run registry:build",
