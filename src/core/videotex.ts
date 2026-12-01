@@ -13,6 +13,9 @@ import { renderPageDots } from './render';
 
 // Codes of the C0 set (STUM 1B, C0 and C1 table, document page 92).
 const NUL = 0x00;
+const SOH = 0x01;
+const EOT = 0x04;
+const BEL = 0x07;
 const BS = 0x08;
 const HT = 0x09;
 const LF = 0x0a;
@@ -21,8 +24,10 @@ const FF = 0x0c;
 const CR = 0x0d;
 const SO = 0x0e;
 const SI = 0x0f;
+const CURSOR_ON = 0x11;
 const REP = 0x12;
 const SEP = 0x13;
+const CURSOR_OFF = 0x14;
 const CAN = 0x18;
 const SS2 = 0x19;
 const SUB = 0x1a;
@@ -85,6 +90,22 @@ interface Zone {
 }
 
 const NO_ZONE: Zone = Object.freeze({ bg: 0, underline: false, masked: false });
+
+/** PRO1 code of the identification request. */
+const ENQROM = 0x7b;
+
+/**
+ * Identification of a Minitel 1B with the VGP5 character set: maker, type, software version. "Cu<" is one of
+ * the versions the STUM lists (part 1, ch. 1, §4: Cu5, Cu; and Cu< for TELIC and MATRA, Bu0 and later for RTIC).
+ */
+export const DEFAULT_IDENTITY = 'Cu<';
+
+/** Where the cursor is: row and column (from 0), and whether it is shown. */
+export interface VideotexCursor {
+  readonly row: number;
+  readonly col: number;
+  readonly visible: boolean;
+}
 
 /** Thrown when a stream ends inside a sequence: its start is kept for the next part. */
 const INCOMPLETE = Symbol('incomplete sequence');
@@ -160,6 +181,22 @@ class Terminal {
   #serial: Zone = NO_ZONE;
   #last: { readonly g1: boolean; readonly char: string; readonly mask: number } | null = null;
   #revealed = false;
+  /** The cursor is not shown when the Minitel starts (STUM 1B, §1.2.2). */
+  #cursorOn = false;
+  /** BEL codes received. */
+  bells = 0;
+  /** Answers to send to the service: cursor position, identification. */
+  readonly replies: number[] = [];
+  readonly #identity: readonly number[];
+
+  constructor(identity = DEFAULT_IDENTITY) {
+    this.#identity = [...identity].map((char) => char.charCodeAt(0) & 0x7f);
+  }
+
+  /** Where the next character goes, and whether the cursor is shown there. */
+  get cursor(): VideotexCursor {
+    return { row: this.#row, col: Math.min(this.#col, COLS - 1), visible: this.#cursorOn };
+  }
   #insert = false;
   /** Position and attributes before going to row 0, given back by LF. */
   #saved: { row: number; col: number; state: CharacterState; latent: LatentZone | null; serial: Zone } | null = null;
@@ -292,8 +329,17 @@ class Terminal {
         // Error symbol: a full block with the current attributes (STUM 1B, §1.2.8).
         this.#putMosaic(SIXEL_FULL);
         break;
+      case CURSOR_ON:
+      case CURSOR_OFF:
+        // Cursor shown or not (STUM 1B, §1.2.6.4).
+        this.#cursorOn = b === CURSOR_ON;
+        break;
+      case BEL:
+        // A sound of less than a second (STUM 1B, §1.2.6.1): counted, for the page to play.
+        this.bells += 1;
+        break;
       default:
-        // BEL, cursor on and off, and the codes without an action on the screen.
+        // The codes without an action on the screen.
         break;
     }
   }
@@ -524,7 +570,13 @@ class Terminal {
           if ((b === 0x25 && end === 0x40) || (b === 0x2f && end === 0x3f)) return;
         }
       }
-    } else if (code === 0x39) param();
+    } else if (code === 0x39) {
+      // PRO1. ENQROM asks for the identification: SOH, maker, type, software version, EOT (STUM 1B, part 2, ch. 6, §6.1).
+      if (param() === ENQROM) this.replies.push(SOH, ...this.#identity, EOT);
+    } else if (code === 0x61) {
+      // Cursor position request: US, row, column (STUM 1B, §1.2.6.2 and part 2, ch. 6, §6.2).
+      this.replies.push(US, 0x40 + this.#row, 0x41 + Math.min(this.#col, COLS - 1));
+    }
     else if (code === 0x3a) {
       param();
       param();
@@ -662,10 +714,24 @@ const MAX_PENDING = 4096;
  * parts, and a sequence cut between them waits for the rest. One `write` of a whole stream gives the same
  * page as `decodeVideotex`.
  */
+export interface VideotexDecoderOptions {
+  /**
+   * The three bytes sent back when the service asks for the identification of the terminal (maker, type,
+   * software version). Default: `DEFAULT_IDENTITY`, a Minitel 1B.
+   */
+  readonly identity?: string;
+}
+
 export class VideotexDecoder {
-  readonly #terminal = new Terminal();
+  readonly #terminal: Terminal;
   #pending = new Uint8Array(0);
   #page: Page | null = null;
+
+  constructor(options: VideotexDecoderOptions = {}) {
+    const identity = options.identity ?? DEFAULT_IDENTITY;
+    if (!/^[\x20-\x7e]{3}$/.test(identity)) throw new RangeError(`identity must be 3 printable ASCII characters, got "${identity}".`);
+    this.#terminal = new Terminal(identity);
+  }
 
   /** Adds bytes to the stream (a string is read as one byte per character) and returns the page. */
   write(data: Uint8Array | ArrayBuffer | string): Page {
@@ -688,6 +754,24 @@ export class VideotexDecoder {
   /** The page as it shows now. */
   get page(): Page {
     return (this.#page ??= this.#terminal.page());
+  }
+
+  /** Where the next character goes, and whether the cursor is shown (codes 0x11 and 0x14). */
+  get cursor(): VideotexCursor {
+    return this.#terminal.cursor;
+  }
+
+  /** How many BEL codes (a sound on a Minitel) have been received. */
+  get bells(): number {
+    return this.#terminal.bells;
+  }
+
+  /**
+   * The answers the terminal owes the service since the last call: its cursor position (asked with ESC 0x61)
+   * and its identification (asked with PRO1 ENQROM). Send them back to the service.
+   */
+  takeReplies(): Uint8Array {
+    return Uint8Array.from(this.#terminal.replies.splice(0));
   }
 }
 

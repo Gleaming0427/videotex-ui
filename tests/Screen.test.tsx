@@ -36,6 +36,23 @@ describe('Screen', () => {
     getContext.mockRestore();
   });
 
+  it('shows a cursor on its cell, in a hidden canvas of one cell, and only on the screen', () => {
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { container, rerender } = render(<Screen page={page} cursor={{ row: 5, col: 8 }} />);
+    const cursor = container.querySelector<HTMLCanvasElement>('canvas.vtx-cursor')!;
+    expect(cursor.getAttribute('aria-hidden')).toBe('true');
+    expect([cursor.width, cursor.height]).toEqual([8, 10]);
+    expect([cursor.style.getPropertyValue('--vtx-cursor-row'), cursor.style.getPropertyValue('--vtx-cursor-col')]).toEqual(['5', '8']);
+    rerender(<Screen page={page} cursor={{ row: 25, col: 0 }} />);
+    expect(container.querySelector('.vtx-cursor')).toBeNull();
+    rerender(<Screen page={page} cursor={null} />);
+    expect(container.querySelector('.vtx-cursor')).toBeNull();
+    // With the canvas renderer, the cursor is drawn in the screen's own canvas.
+    rerender(<Screen page={page} renderer="canvas" cursor={{ row: 5, col: 8 }} />);
+    expect(container.querySelector('.vtx-cursor')).toBeNull();
+    getContext.mockRestore();
+  });
+
   it('exposes the text of the page and an accessible name', () => {
     const { getByRole, getByText } = render(<Screen page={page} aria-label="Home" />);
     expect(getByRole('figure', { name: 'Home' })).toBeTruthy();

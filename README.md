@@ -116,6 +116,7 @@ Attributes: `fg` and `bg` (0 to 7 or `'black'`, `'red'`, `'green'`, `'yellow'`, 
 | `blink` | `true` | Enables blinking |
 | `renderer` | `'dom'` | `'dom'` draws the cells as HTML elements; `'canvas'` draws the exact 320 × 250 dots in a canvas, scaled up without blur |
 | `onRevealEnd` | | Called when the progressive display ends |
+| `cursor` | | A terminal's cursor, `{ row, col }`: the cell alternates with its complementary colors, as on a Minitel |
 | `children` | | Components placed on the grid (see below) |
 
 Screen readers read the text of the page; the grid itself is hidden from them. `prefers-reduced-motion` turns off blinking, flicker and progressive display.
@@ -298,7 +299,7 @@ const blob = new Blob([encodeVideotex(page)], { type: 'application/octet-stream'
 | `decodeVideotex(stream)` | Draws a stream like a Minitel 1B in Videotex mode: positioning (US, CSI), attributes, repetition (REP), the G0, G1 and G2 sets, row 0, erasing, masking. A string is read as one byte per character |
 | `encodeVideotex(page)` | Writes a page as a stream: FF, then each row with its attributes, REP for repeats |
 | `videotexMismatches(page)` | The cells a Minitel cannot show exactly |
-| `new VideotexDecoder()`, `.write(bytes)`, `.page` | Draws a stream that arrives in parts: a sequence cut between two parts waits for the rest |
+| `new VideotexDecoder()`, `.write(bytes)`, `.page` | Draws a stream that arrives in parts: a sequence cut between two parts waits for the rest. Also `.cursor`, `.bells`, and `.takeReplies()`: the answers the service asked for |
 | `keyboardBytes(text)` | The bytes a Minitel keyboard sends for some text: G0 codes, SS2 for £ § ß Œ œ and the accents (STUM 1B, part 2, ch. 3, §5.1) |
 | `functionKeyBytes(key)` | The bytes of a function key: SEP then its code |
 
@@ -308,7 +309,19 @@ Pages written by `encodeVideotex` read back the same in [MiEdit](https://github.
 
 ### Live services over WebSocket
 
-`useVideotexSocket(url, options)` connects a screen to a Videotex service. What the service sends is drawn as a Minitel 1B would, at 1,200 baud by default; the function keys and what is typed go back as a Minitel keyboard sends them.
+`VideotexTerminal` is a Minitel connected to a Videotex service: the screen, with its cursor, and the function keys. What the service sends is drawn as a Minitel 1B would, at 1,200 baud by default; the function keys and what is typed go back as a Minitel keyboard sends them. Tap or click the screen, then type: an input laid over it takes the characters, and brings up the keyboard of a phone.
+
+```tsx
+import { VideotexTerminal } from 'videotex-ui';
+
+<VideotexTerminal url="wss://example.org/videotex" crt />;
+```
+
+It takes the props of `Screen` (except `page`), and `options` (below), `keys` (`true`: shows the function keys), `labels`, `layout`, `inputLabel` and `onStatusChange(status)`.
+
+Like a Minitel, it answers the service on its own: its cursor position when asked with ESC 0x61, and its identification when asked with PRO1 ENQROM (SOH, maker, type, version, EOT: `Cu<`, a Minitel 1B, by default). It shows the cursor when the service turns it on (codes 0x11 and 0x14), and calls `onBeep` on the code BEL (STUM 1B, part 2, ch. 2, §1.2.6 and ch. 6, §6).
+
+For another layout, `useVideotexSocket(url, options)` gives the parts:
 
 ```tsx
 import { FunctionKeys, Screen, useVideotexSocket } from 'videotex-ui';
@@ -317,9 +330,9 @@ export function Terminal() {
   const service = useVideotexSocket('wss://example.org/videotex');
   return (
     <>
-      {/* Click the screen, then type: the characters go to the service. */}
-      <div tabIndex={0} onKeyDown={service.onKeyDown}>
-        <Screen page={service.page} aria-label="Videotex service" />
+      <div className="vtx-terminal-screen">
+        <Screen page={service.page} cursor={service.cursor} aria-label="Videotex service" />
+        <input className="vtx-terminal-input" aria-label="Type to the service" {...service.inputProps} />
       </div>
       <FunctionKeys shortcuts onKey={service.sendKey} />
     </>
@@ -332,9 +345,11 @@ export function Terminal() {
 | `baud` | `1200` | Draws what arrives at this speed, so pages build up as on a Minitel; `false` draws it as it comes |
 | `sendAs` | `'text'` | `'text'` frames with one character per byte, as MiEdit's emulator sends them, or `'binary'` |
 | `localEcho` | `false` | Shows what is typed without waiting for the service to send it back |
+| `onBeep` | | Called on the code BEL: a Minitel makes a sound of less than a second |
+| `identity` | `'Cu<'` | The 3 bytes of the identification: maker, type, software version (STUM 1B, part 1, ch. 1, §4) |
 | `protocols`, `createSocket` | | WebSocket subprotocols; another way to make the socket (tests, another transport) |
 
-It returns `page`, `status` (`'idle'`, `'connecting'`, `'open'`, `'closed'` or `'error'`), `sendKey(key)`, `sendText(text)`, `sendBytes(bytes)`, `onKeyDown` and `close()`. A `null` address stays disconnected; a new address starts a new screen. A page served over https can only open `wss://` addresses ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications)), except on `localhost`. The demo can connect to a service: enter its address under the screen.
+It returns `page`, `cursor` (null while hidden), `status` (`'idle'`, `'connecting'`, `'open'`, `'closed'` or `'error'`), `sendKey(key)`, `sendText(text)`, `sendBytes(bytes)`, `inputProps` (for an input over the screen: what is typed goes to the service, a deletion as Correction), `onKeyDown` (for any focusable element instead) and `close()`. A `null` address stays disconnected; a new address starts a new screen. A page served over https can only open `wss://` addresses ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications)), except on `localhost`. The demo can connect to a service: enter its address under the screen.
 
 ### Without React: `<videotex-screen>`
 
@@ -361,7 +376,7 @@ It returns `page`, `status` (`'idle'`, `'connecting'`, `'open'`, `'closed'` or `
 | `scale` | CSS pixels per dot; by default the largest whole number that fits the width |
 | `blink` | `false` stops blinking |
 
-Properties and methods: `page`, `write(bytes)`, `clear()`. Events: `load` and `error` for `src`, `revealend` at the end of a progressive display. The element is a `figure` named "Videotex screen" unless the page gives it another role or `aria-label`. `defineVideotexScreen(name)` registers it under another name; on a server, it does nothing.
+Properties and methods: `page`, `write(bytes)` (with the stream's cursor), `clear()`. Events: `load` and `error` for `src`, `revealend` at the end of a progressive display. The element is a `figure` named "Videotex screen" unless the page gives it another role or `aria-label`. `defineVideotexScreen(name)` registers it under another name; on a server, it does nothing.
 
 ## Development
 

@@ -4,6 +4,7 @@ import type { Cell } from '../src/core/cell';
 import { SIXEL_FULL } from '../src/core/mosaic';
 import { pageToText, type Page } from '../src/core/page';
 import { functionKeyBytes } from '../src/core/keys';
+import { renderPageDots } from '../src/core/render';
 import { decodeVideotex, encodeVideotex, keyboardBytes, VideotexDecoder, videotexMismatches } from '../src/core/videotex';
 
 // Control codes, as named in the STUM 1B.
@@ -276,5 +277,59 @@ describe('keyboard', () => {
   it('sends a function key as SEP then its code (STUM 2-3 §6)', () => {
     expect([...functionKeyBytes('send')]).toEqual([0x13, 0x41]);
     expect([...functionKeyBytes('next')]).toEqual([0x13, 0x48]);
+  });
+});
+
+describe('VideotexDecoder: cursor, answers to the service and bell', () => {
+  it('hides the cursor at first, then shows it with 0x11 and hides it with 0x14 (STUM 2-2 §1.2.2, §1.2.6.4)', () => {
+    const decoder = new VideotexDecoder();
+    expect(decoder.cursor).toEqual({ row: 1, col: 0, visible: false });
+    decoder.write(bytes(US, 0x45, 0x4a, 0x11, 'AB'));
+    expect(decoder.cursor).toEqual({ row: 5, col: 11, visible: true });
+    decoder.write(bytes(0x14));
+    expect(decoder.cursor.visible).toBe(false);
+  });
+
+  it('answers a cursor position request with US, row, column (STUM 2-2 §1.2.6.2)', () => {
+    const decoder = new VideotexDecoder();
+    decoder.write(bytes(US, 0x45, 0x59, ESC));
+    expect([...decoder.takeReplies()]).toEqual([]);
+    // The request cut in two parts is answered once, when it is complete.
+    decoder.write(bytes(0x61));
+    expect([...decoder.takeReplies()]).toEqual([US, 0x45, 0x59]);
+    expect([...decoder.takeReplies()]).toEqual([]);
+  });
+
+  it('answers PRO1 ENQROM with SOH, maker, type, version, EOT (STUM 2-6 §6.1)', () => {
+    const minitel = new VideotexDecoder();
+    minitel.write(bytes(ESC, 0x39, 0x7b));
+    expect([...minitel.takeReplies()]).toEqual([0x01, ...bytes('Cu<'), 0x04]);
+    const rtic = new VideotexDecoder({ identity: 'Bu0' });
+    rtic.write(bytes(ESC, 0x39, 0x7b, ESC, 0x39, 0x70));
+    expect([...rtic.takeReplies()]).toEqual([0x01, ...bytes('Bu0'), 0x04]);
+    expect(() => new VideotexDecoder({ identity: 'toolong' })).toThrow(RangeError);
+  });
+
+  it('counts BEL codes', () => {
+    const decoder = new VideotexDecoder();
+    decoder.write(bytes(0x07, 'A', 0x07));
+    expect(decoder.bells).toBe(2);
+  });
+
+  it('draws the cursor cell in the complementary colors, and only that cell', () => {
+    const page = new PageBuilder().moveTo(2, 1).print('A', { fg: 'yellow', bg: 'blue' }).build();
+    const plain = renderPageDots(page);
+    const withCursor = renderPageDots(page, { cursor: { row: 2, col: 1 } });
+    const at = (dots: Uint8Array, row: number, col: number, y: number, x: number) => dots[(row * 10 + y) * 320 + col * 8 + x]!;
+    for (let y = 0; y < 10; y++) {
+      for (let x = 0; x < 8; x++) expect(at(withCursor, 2, 1, y, x)).toBe(7 - at(plain, 2, 1, y, x));
+    }
+    expect(at(withCursor, 2, 1, 0, 0)).toBe(3); // blue background → yellow
+    expect(renderPageDots(page, { cursor: { row: 2, col: 1 }, cursorOn: false })).toEqual(plain);
+    const elsewhere = renderPageDots(page, { cursor: { row: 2, col: 1 } });
+    elsewhere.forEach((dot, i) => {
+      const [row, col] = [Math.floor(i / 320 / 10), Math.floor((i % 320) / 8)];
+      if (row !== 2 || col !== 1) expect(dot).toBe(plain[i]);
+    });
   });
 });

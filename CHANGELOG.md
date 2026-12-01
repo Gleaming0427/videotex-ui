@@ -7,7 +7,10 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 ### Added
 
 - Live services: `useVideotexSocket(url, options)` connects a screen to a Videotex service over a WebSocket. What arrives is drawn at 1,200 baud by default; function keys and typed text go back as a Minitel keyboard sends them. The demo can connect to a service.
-- `VideotexDecoder`: draws a stream that arrives in parts; a sequence cut between two parts waits for the rest.
+- `VideotexTerminal`: a Minitel connected to a service, in one component: screen with its cursor, function keys, and an input over the screen that brings up the keyboard of a phone.
+- Like a Minitel, the connection answers the service: cursor position (ESC 0x61) and identification (PRO1 ENQROM, `Cu<` by default); it shows the cursor (0x11, 0x14) and rings (`onBeep`, on BEL). `useVideotexSocket` gives `cursor` and `inputProps`, and takes `onBeep` and `identity`.
+- `Screen` takes `cursor`: the cell alternates with its complementary colors, in the DOM and the canvas renderers. `renderPage` takes `cursor` and `cursorOn`.
+- `VideotexDecoder`: draws a stream that arrives in parts; a sequence cut between two parts waits for the rest. It gives the cursor, the count of BEL codes, and the answers to send (`takeReplies`).
 - `keyboardBytes(text)` and `functionKeyBytes(key)`: the bytes a Minitel keyboard sends (STUM 1B, part 2, ch. 3, §5.1 and §6).
 - `videotex-ui/element`: `<videotex-screen>`, a custom element without React, for any framework or plain HTML. It draws a page, a .vdt file or a stream on a canvas, progressively and with blinking, and keeps the text for screen readers.
 

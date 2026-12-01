@@ -18,7 +18,8 @@ export interface VideotexScreenElement extends HTMLElement {
   page: Page;
   /**
    * Adds bytes to a stream drawn on the screen, as they come (from a WebSocket, for example). A stream
-   * goes on from the previous `write`; setting `page`, `src` or calling `clear` starts a new one.
+   * goes on from the previous `write`; setting `page`, `src` or calling `clear` starts a new one. The
+   * stream's cursor shows when the stream turns it on (code 0x11).
    */
   write(data: Uint8Array | ArrayBuffer | string): void;
   /** A blank screen, and a new stream. */
@@ -158,11 +159,18 @@ function createElementClass(): CustomElementConstructor {
       this.#timer = undefined;
     }
 
-    #paint(options: Pick<RenderPageOptions, 'blinkOn' | 'visible'> = {}): void {
+    /** The cursor of the stream, when it is shown. */
+    #cursor(): { row: number; col: number } | null {
+      const cursor = this.#decoder?.cursor;
+      return cursor?.visible ? cursor : null;
+    }
+
+    #paint(options: Pick<RenderPageOptions, 'blinkOn' | 'visible' | 'cursorOn'> = {}): void {
       const context = this.#canvas.getContext('2d');
       if (!context) return;
       const palette: PaletteName = this.getAttribute('palette') === 'monochrome' ? 'monochrome' : 'color';
-      const { width, height, data } = renderPage(this.#page, { ...options, palette, scale: 1 });
+      const cursor = options.visible ? null : this.#cursor();
+      const { width, height, data } = renderPage(this.#page, { ...options, cursor, palette, scale: 1 });
       context.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
     }
 
@@ -172,11 +180,12 @@ function createElementClass(): CustomElementConstructor {
       const reduced = reducedMotion();
       const blink = () => {
         this.#paint();
-        if (this.getAttribute('blink') === 'false' || reduced || !hasBlinking(this.#page)) return;
+        if (this.getAttribute('blink') === 'false' || reduced || !(hasBlinking(this.#page) || this.#cursor())) return;
+        // The cursor alternates with the blinking characters.
         let on = true;
         this.#timer = setInterval(() => {
           on = !on;
-          this.#paint({ blinkOn: on });
+          this.#paint({ blinkOn: on, cursorOn: on });
         }, BLINK_MS);
       };
       const baud = Number(this.getAttribute('baud'));

@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type InputHTMLAttributes, type KeyboardEvent } from 'react';
 import { functionKeyBytes, type FunctionKeyName } from '../core/keys';
 import { createPage, type Page } from '../core/page';
-import { keyboardBytes, VideotexDecoder } from '../core/videotex';
+import { keyboardBytes, VideotexDecoder, type VideotexCursor } from '../core/videotex';
 
 export type VideotexSocketStatus = 'idle' | 'connecting' | 'open' | 'closed' | 'error';
 
@@ -31,15 +31,24 @@ export interface VideotexSocketOptions {
   sendAs?: 'text' | 'binary';
   /** Shows what is typed without waiting for the service to send it back. Default: false. */
   localEcho?: boolean;
+  /** Called when the service rings (code BEL): a Minitel makes a sound of less than a second. */
+  onBeep?: () => void;
+  /** The identification sent when the service asks for it: maker, type, version. Default: a Minitel 1B, 'Cu<'. */
+  identity?: string;
   /** WebSocket subprotocols. */
   protocols?: string | string[];
   /** Makes the socket, for tests or another transport. Default: `new WebSocket(url, protocols)`. */
   createSocket?: (url: string, protocols?: string | string[]) => VideotexSocketLike;
 }
 
+/** Props of a transparent `<input>` laid over the screen, which brings up the keyboard on phones. */
+export type VideotexInputProps = InputHTMLAttributes<HTMLInputElement> & { readonly 'data-vtx-field': '' };
+
 export interface VideotexSocket {
   /** The screen, to give to `Screen`. */
   readonly page: Page;
+  /** The cursor when the service shows it, else null: give it to `Screen` as `cursor`. */
+  readonly cursor: VideotexCursor | null;
   readonly status: VideotexSocketStatus;
   /** Sends a function key: SEP then its code. Give it to `FunctionKeys` as `onKey`. */
   sendKey(key: FunctionKeyName): void;
@@ -52,8 +61,16 @@ export interface VideotexSocket {
    * (with `tabIndex={0}`). Function keys are left to `FunctionKeys`.
    */
   onKeyDown(event: KeyboardEvent): void;
+  /**
+   * For an `<input>` over the screen (class `vtx-terminal-input`), as `VideotexTerminal` does: tapping the
+   * screen brings up the keyboard of a phone. What is typed goes to the service, deletions as Correction.
+   */
+  readonly inputProps: VideotexInputProps;
   close(): void;
 }
+
+/** Kept in the input, so that Backspace always has something to delete. */
+const SENTINEL = ' ';
 
 /** How often paced bytes are drawn, in milliseconds. */
 const TICK_MS = 40;
@@ -69,28 +86,41 @@ const TICK_MS = 40;
  * ```
  */
 export function useVideotexSocket(url: string | null, options: VideotexSocketOptions = {}): VideotexSocket {
-  const { baud = 1200, sendAs = 'text', localEcho = false, protocols, createSocket } = options;
+  const { baud = 1200, sendAs = 'text', localEcho = false, protocols, createSocket, onBeep, identity } = options;
   const [page, setPage] = useState<Page>(() => createPage());
+  const [cursor, setCursor] = useState<VideotexCursor | null>(null);
   const [status, setStatus] = useState<VideotexSocketStatus>(url ? 'connecting' : 'idle');
   const socketRef = useRef<VideotexSocketLike | null>(null);
   const decoderRef = useRef<VideotexDecoder | null>(null);
   const queueRef = useRef<Uint8Array[]>([]);
   // Read when needed, so that changing them does not reconnect.
-  const latest = useRef({ baud, sendAs, localEcho, createSocket });
+  const latest = useRef({ baud, sendAs, localEcho, createSocket, onBeep, identity });
   useEffect(() => {
-    latest.current = { baud, sendAs, localEcho, createSocket };
+    latest.current = { baud, sendAs, localEcho, createSocket, onBeep, identity };
   });
   const protocolKey = JSON.stringify(protocols ?? null);
+
+  const send = useCallback((socket: VideotexSocketLike, bytes: Uint8Array) => {
+    if (latest.current.sendAs === 'binary') socket.send(bytes);
+    else socket.send(String.fromCharCode(...bytes));
+  }, []);
 
   useEffect(() => {
     if (!url) {
       setStatus('idle');
       return;
     }
-    const decoder = new VideotexDecoder();
+    let decoder: VideotexDecoder;
+    try {
+      decoder = new VideotexDecoder({ identity: latest.current.identity });
+    } catch {
+      setStatus('error');
+      return;
+    }
     decoderRef.current = decoder;
     queueRef.current = [];
     setPage(decoder.page);
+    setCursor(null);
     setStatus('connecting');
     const subprotocols = JSON.parse(protocolKey) as string | string[] | null;
     const make = latest.current.createSocket ?? ((u, p) => new WebSocket(u, p) as VideotexSocketLike);
@@ -103,6 +133,21 @@ export function useVideotexSocket(url: string | null, options: VideotexSocketOpt
     }
     socket.binaryType = 'arraybuffer';
     socketRef.current = socket;
+    let bells = 0;
+    /** After drawing: the cursor, the answers the service asked for, and the bell. */
+    const update = () => {
+      setPage(decoder.page);
+      const now = decoder.cursor;
+      setCursor((old) =>
+        !now.visible ? null : old && old.row === now.row && old.col === now.col ? old : { row: now.row, col: now.col, visible: true },
+      );
+      const replies = decoder.takeReplies();
+      if (replies.length > 0) send(socket, replies);
+      if (decoder.bells > bells) {
+        bells = decoder.bells;
+        latest.current.onBeep?.();
+      }
+    };
 
     // Paced drawing: a budget of characters grows with time, at 10 bits per character.
     let budget = 0;
@@ -122,7 +167,7 @@ export function useVideotexSocket(url: string | null, options: VideotexSocketOpt
         if (count === head.length) queueRef.current.shift();
         else queueRef.current[0] = head.subarray(count);
       }
-      if (drawn) setPage(decoder.page);
+      if (drawn) update();
     };
     const timer = setInterval(drain, TICK_MS);
 
@@ -148,21 +193,26 @@ export function useVideotexSocket(url: string | null, options: VideotexSocketOpt
       socket.close();
       if (socketRef.current === socket) socketRef.current = null;
     };
-  }, [url, protocolKey]);
+  }, [url, protocolKey, send]);
 
-  const sendBytes = useCallback((bytes: Uint8Array) => {
-    const socket = socketRef.current;
-    if (!socket || bytes.length === 0) return;
-    if (latest.current.sendAs === 'binary') socket.send(bytes);
-    else socket.send(String.fromCharCode(...bytes));
-  }, []);
+  const sendBytes = useCallback(
+    (bytes: Uint8Array) => {
+      const socket = socketRef.current;
+      if (socket && bytes.length > 0) send(socket, bytes);
+    },
+    [send],
+  );
 
   const sendText = useCallback(
     (text: string) => {
       const bytes = keyboardBytes(text);
       sendBytes(bytes);
       const decoder = decoderRef.current;
-      if (latest.current.localEcho && decoder && bytes.length > 0) setPage(decoder.write(bytes));
+      if (latest.current.localEcho && decoder && bytes.length > 0) {
+        setPage(decoder.write(bytes));
+        const now = decoder.cursor;
+        setCursor(now.visible ? { ...now } : null);
+      }
     },
     [sendBytes],
   );
@@ -182,5 +232,47 @@ export function useVideotexSocket(url: string | null, options: VideotexSocketOpt
 
   const close = useCallback(() => socketRef.current?.close(), []);
 
-  return { page, status, sendKey, sendText, sendBytes, onKeyDown, close };
+  // The transparent input: what changed in its value since the last event goes to the service. While a
+  // phone keyboard composes a word, its letters go as they come; then the input is emptied again.
+  const lastValue = useRef(SENTINEL);
+  const composing = useRef(false);
+  const inputProps = useMemo((): VideotexInputProps => {
+    const reset = (input: HTMLInputElement) => {
+      input.value = SENTINEL;
+      lastValue.current = SENTINEL;
+      input.setSelectionRange(SENTINEL.length, SENTINEL.length);
+    };
+    return {
+      defaultValue: SENTINEL,
+      autoComplete: 'off',
+      autoCorrect: 'off',
+      autoCapitalize: 'off',
+      spellCheck: false,
+      enterKeyHint: 'send',
+      // Enter, Escape, Page Up and Page Down still reach FunctionKeys from this input.
+      'data-vtx-field': '',
+      onFocus: (event) => reset(event.currentTarget),
+      onCompositionStart: () => {
+        composing.current = true;
+      },
+      onCompositionEnd: (event) => {
+        composing.current = false;
+        reset(event.currentTarget);
+      },
+      onInput: (event: FormEvent<HTMLInputElement>) => {
+        const input = event.currentTarget;
+        const now = input.value;
+        const before = lastValue.current;
+        let same = 0;
+        while (same < now.length && same < before.length && now[same] === before[same]) same++;
+        for (let i = [...before.slice(same)].length; i > 0; i--) sendKey('correction');
+        const added = now.slice(same);
+        if (added) sendText(added);
+        lastValue.current = now;
+        if (!composing.current) reset(input);
+      },
+    };
+  }, [sendKey, sendText]);
+
+  return { page, cursor, status, sendKey, sendText, sendBytes, onKeyDown, inputProps, close };
 }

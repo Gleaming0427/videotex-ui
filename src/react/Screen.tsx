@@ -13,10 +13,10 @@ import {
   type RefObject,
 } from 'react';
 import type { Cell } from '../core/cell';
-import { COLS, SCREEN_HEIGHT, SCREEN_WIDTH } from '../core/grid';
+import { CELL_HEIGHT, CELL_WIDTH, COLS, ROWS, SCREEN_HEIGHT, SCREEN_WIDTH } from '../core/grid';
 import { pageToPlainText, type Page } from '../core/page';
 import type { PaletteName } from '../core/palette';
-import { hasBlinking } from '../core/render';
+import { hasBlinking, renderPage } from '../core/render';
 import { revealSchedule, type RevealSchedule } from '../core/reveal';
 import { CellView, ScreenContext, type ScreenLayer } from './cells';
 import { cx } from './cx';
@@ -55,6 +55,17 @@ export interface ScreenProps extends HTMLAttributes<HTMLElement> {
   renderer?: 'dom' | 'canvas';
   /** Called when a progressive display ends. */
   onRevealEnd?: () => void;
+  /**
+   * Shows a terminal's cursor on this cell (row and column from 0), as `useVideotexSocket` gives it: the cell
+   * alternates with its complementary colors (STUM 1B, part 2, ch. 2, §1.2.6.4). Default: none.
+   */
+  cursor?: ScreenCursor | null;
+}
+
+/** A cell of the screen for the cursor. */
+export interface ScreenCursor {
+  readonly row: number;
+  readonly col: number;
 }
 
 /** Dark border drawn around the screen in CRT mode, in dots. */
@@ -108,7 +119,7 @@ function withLayers(page: Page, layers: ReadonlyMap<string, ScreenLayer>): Page 
   return { cells: rows };
 }
 
-/** Draws the page in the canvas: progressively while `schedule` is set, then with blinking. */
+/** Draws the page in the canvas: progressively while `schedule` is set, then with blinking and the cursor. */
 function useCanvasPage(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   enabled: boolean,
@@ -116,6 +127,8 @@ function useCanvasPage(
   palette: PaletteName,
   schedule: RevealSchedule | null,
   blink: boolean,
+  cursorRow: number | null,
+  cursorCol: number | null,
 ): void {
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -139,13 +152,14 @@ function useCanvasPage(
       };
       step();
     } else {
-      drawPage(canvas, page, { palette });
-      if (blink && !reduced && hasBlinking(page)) {
-        // Half a period on, half off, like the vtx-blink animation.
+      const cursor = cursorRow === null || cursorCol === null ? null : { row: cursorRow, col: cursorCol };
+      drawPage(canvas, page, { palette, cursor });
+      if (blink && !reduced && (cursor || hasBlinking(page))) {
+        // Half a period on, half off, like the vtx-blink animation; the cursor alternates with it.
         let on = true;
         timer = setInterval(() => {
           on = !on;
-          drawPage(canvas, page, { palette, blinkOn: on });
+          drawPage(canvas, page, { palette, blinkOn: on, cursor, cursorOn: on });
         }, 1000);
       }
     }
@@ -153,7 +167,23 @@ function useCanvasPage(
       cancelAnimationFrame(frame);
       clearInterval(timer);
     };
-  }, [canvasRef, enabled, page, palette, schedule, blink]);
+  }, [canvasRef, enabled, page, palette, schedule, blink, cursorRow, cursorCol]);
+}
+
+/** Draws the cursor cell, in its complementary colors, in a canvas of 8 × 10 dots. */
+function useCursorCell(canvasRef: RefObject<HTMLCanvasElement | null>, page: Page, palette: PaletteName, row: number | null, col: number | null): void {
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context || row === null || col === null) return;
+    const { width, data } = renderPage(page, { palette, cursor: { row, col } });
+    const cell = new Uint8ClampedArray(CELL_WIDTH * CELL_HEIGHT * 4);
+    for (let y = 0; y < CELL_HEIGHT; y++) {
+      const from = ((row * CELL_HEIGHT + y) * width + col * CELL_WIDTH) * 4;
+      cell.set(data.subarray(from, from + CELL_WIDTH * 4), y * CELL_WIDTH * 4);
+    }
+    context.putImageData(new ImageData(cell, CELL_WIDTH, CELL_HEIGHT), 0, 0);
+  }, [canvasRef, page, palette, row, col]);
 }
 
 function useAutoScale(ref: RefObject<HTMLElement | null>, enabled: boolean, dotsWide: number): number {
@@ -193,6 +223,7 @@ export function Screen({
   blink = true,
   renderer = 'dom',
   onRevealEnd,
+  cursor = null,
   children,
   className,
   style,
@@ -253,7 +284,12 @@ export function Screen({
 
   const onCanvas = renderer === 'canvas';
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useCanvasPage(canvasRef, onCanvas, page, palette, schedule, blink);
+  const shownCursor = cursor && cursor.row >= 0 && cursor.row < ROWS && cursor.col >= 0 && cursor.col < COLS ? cursor : null;
+  const cursorRow = shownCursor?.row ?? null;
+  const cursorCol = shownCursor?.col ?? null;
+  useCanvasPage(canvasRef, onCanvas, page, palette, schedule, blink, cursorRow, cursorCol);
+  const cursorRef = useRef<HTMLCanvasElement>(null);
+  useCursorCell(cursorRef, page, palette, onCanvas ? null : cursorRow, onCanvas ? null : cursorCol);
 
   const cells = useMemo(
     () =>
@@ -302,6 +338,16 @@ export function Screen({
           <div className="vtx-grid" key={token ?? 'static'} aria-hidden="true">
             {cells}
           </div>
+        )}
+        {!onCanvas && cursorRow !== null && cursorCol !== null && (
+          <canvas
+            ref={cursorRef}
+            className="vtx-cursor"
+            width={CELL_WIDTH}
+            height={CELL_HEIGHT}
+            aria-hidden="true"
+            style={{ '--vtx-cursor-row': cursorRow, '--vtx-cursor-col': cursorCol } as CSSProperties}
+          />
         )}
         {children !== undefined && (
           <div className="vtx-layer">

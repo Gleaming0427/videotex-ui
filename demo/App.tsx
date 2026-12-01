@@ -18,7 +18,7 @@ import { CHANGELOG, DOCS, INSTALL, LEGAL, NPM, REPOSITORY } from './links';
 import { MosaicConverter, type Picture } from './MosaicConverter';
 import { buildPage, INITIAL_STATE, reduce, type DemoAction } from './pages';
 import { Service } from './Service';
-import { playKey } from './sound';
+import { playBell, playKey } from './sound';
 import { TwoModes } from './TwoModes';
 
 const KEY_NAMES: Readonly<Record<string, string>> = {
@@ -61,7 +61,12 @@ export function App() {
   // A Videotex service reached over a WebSocket replaces the fictional one while connected.
   const [address, setAddress] = useState('');
   const [liveUrl, setLiveUrl] = useState<string | null>(null);
-  const live = useVideotexSocket(liveUrl, { baud: slow ? MINITEL_BAUD : false });
+  const live = useVideotexSocket(liveUrl, {
+    baud: slow ? MINITEL_BAUD : false,
+    onBeep: () => {
+      if (soundRef.current) playBell();
+    },
+  });
   const liveRef = useRef(liveUrl);
   useEffect(() => {
     liveRef.current = liveUrl;
@@ -141,14 +146,8 @@ export function App() {
           Minitel would at 1,200 baud.
         </p>
         <div className="demo-terminal">
-          {/* While connected to a service, the screen takes the focus and sends what is typed. */}
-          <div
-            className="demo-screen-frame"
-            role={liveUrl ? 'group' : undefined}
-            tabIndex={liveUrl ? 0 : undefined}
-            onKeyDown={liveUrl ? live.onKeyDown : undefined}
-            aria-label={liveUrl ? 'Type here to write to the service' : undefined}
-          >
+          {/* While connected to a service, an input over the screen takes what is typed, on a phone too. */}
+          <div className="demo-screen-frame vtx-terminal-screen">
             <Screen
               page={liveUrl ? live.page : (imported?.page ?? page)}
               revealKey={liveUrl ? `live:${liveUrl}` : revealKey}
@@ -159,9 +158,11 @@ export function App() {
               baud={!liveUrl && slow ? MINITEL_BAUD : false}
               onRevealEnd={() => setDisplayed(revealKey)}
               aria-label={liveUrl ? `Videotex service at ${liveUrl}` : imported ? `Videotex file ${imported.name}` : 'Fictional Videotex service'}
+              cursor={liveUrl ? live.cursor : null}
             >
               {!liveUrl && !imported ? <Service state={state} dispatch={dispatch} shown={shown} labels={labels} /> : undefined}
             </Screen>
+            {liveUrl && <input className="vtx-terminal-input" aria-label="Type to the service" {...live.inputProps} />}
           </div>
           <FunctionKeys
             shortcuts
@@ -258,7 +259,7 @@ export function App() {
           </label>
           <button type="submit">{liveUrl ? 'Disconnect' : 'Connect'}</button>
           <span className="demo-status" role="status">
-            {liveUrl ? { idle: '', connecting: 'Connecting…', open: 'Connected: click the screen, then type.', closed: 'Connection closed.', error: 'Connection failed.' }[live.status] : ''}
+            {liveUrl ? { idle: '', connecting: 'Connecting…', open: 'Connected: tap or click the screen, then type.', closed: 'Connection closed.', error: 'Connection failed.' }[live.status] : ''}
           </span>
         </form>
         <p className="demo-note">
