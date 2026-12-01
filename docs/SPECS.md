@@ -78,6 +78,9 @@ Status: **verified** = stated in the STUM (plus another source when there is one
 | Repetition | REP then 0x40 + n repeats the last character n times, with the current attributes | `videotex.ts` | STUM 2-2 §1.2.6.1 | Verified |
 | Filtering | NUL ignored everywhere; protocol sequences (ESC 0x39, 0x3A, 0x3B and their 1 to 3 bytes) and SEP X skipped; a C0 code inside a sequence ends it and is handled | `videotex.ts` | STUM 2-2 §1.2.7-8; 2-6 (Protocol language) | Verified |
 | Scrolling | Page mode only: past row 24, writing goes back to row 1 | `videotex.ts` | STUM 2-2 §1.2.5.3 | Simplified: scroll mode is not decoded |
+| Cursor | Hidden at start; 0x11 shows it, 0x14 hides it. Its cell alternates, character and background, with the complementary colors (7 − color, as colors are red, green and blue bits); one cell only | `videotex.ts`, `render.ts`, `Screen` | STUM 2-2 §1.2.2, §1.2.6.4 | Verified. The pace of the alternation is not given: our choice, the blinking period |
+| Answers to the service | ESC 0x61: US, 0x40 + row, 0x40 + column. PRO1 ENQROM (ESC 0x39 0x7B): SOH, maker, type, software version, EOT; `Cu<` by default, a value listed for the Minitel 1B | `videotex.ts` | STUM 2-2 §1.2.6.2; 2-6 §6.1, §6.2; 1-1 §4 | Verified |
+| Bell | BEL: a sound of less than a second | `videotex.ts` (`bells`), `useVideotexSocket` (`onBeep`) | STUM 2-2 §1.2.6.1 | Verified. The sound of the demo (880 Hz, 0.25 s) is our choice |
 
 ### Checked against MiEdit
 
@@ -111,6 +114,7 @@ Before this check, `decodeVideotex` gave a delimiter the zone to its left, so te
 | Look | Function keys differ in shape and color; Envoi is green | `videotex.css` | STUM 1-4 §2.4 | Verified (our Send key is green) |
 | Layout | Two rows of four: Sommaire, Annulation, Retour, Répétition, then Guide, Correction, Suite, Envoi | `keys.ts` | STUM 1-4, keyboard photos (Matra, RTIC and Telic models) | Partly verified (fixed on 2026-11-27: was two columns): two rows of four on all three models, with Sommaire and Annulation first on the top row and the green Envoi last on the bottom row; the other labels are not legible in the photos |
 | Keyboard shortcuts | Enter for Envoi, Escape for Annulation… | `keys.ts` | — | Our choice |
+| Codes sent by the keyboard | Characters as G0 codes; £ § ° ± ← → ↓ ÷ Œ œ ß as SS2 then their G2 code; an accented letter as the accent (SS2, then 0x41 grave, 0x42 acute, 0x43 circumflex, 0x48 diaeresis, 0x4B cedilla) then the letter; ⏎ as CR. ¼ ½ ¾ are not on the keyboard | `videotex.ts` (`keyboardBytes`) | STUM 2-3 §5.1 (tables of the codes sent in Videotex mode) | Verified |
 
 ## Line
 

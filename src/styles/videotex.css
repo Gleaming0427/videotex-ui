@@ -140,6 +140,22 @@
   50.01%, 100% { opacity: 0; }
 }
 
+/* The cursor of a terminal (Screen cursor): its cell in the complementary colors, drawn in a canvas by
+   Screen, alternating with the cell itself. Steady without blinking. */
+.vtx-cursor {
+  position: absolute;
+  top: calc(var(--vtx-px) * (var(--vtx-border, 0) + var(--vtx-cursor-row) * 10));
+  left: calc(var(--vtx-px) * (var(--vtx-border, 0) + var(--vtx-cursor-col) * 8));
+  width: calc(var(--vtx-px) * 8);
+  height: calc(var(--vtx-px) * 10);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  animation: vtx-blink var(--vtx-blink-period) linear infinite;
+}
+.vtx-no-blink .vtx-cursor { animation: none; }
+.vtx-revealing .vtx-cursor { visibility: hidden; }
+
 /* Progressive display: each cell of the page shows up after its own animation-delay (set by Screen).
    Only the page grid: components on the layer stay hidden until the display ends. */
 .vtx-revealing .vtx-grid > .vtx-cell { animation: vtx-reveal 1ms linear both; }
@@ -192,6 +208,7 @@
 @media (prefers-reduced-motion: reduce) {
   .vtx-screen .vtx-cell,
   .vtx-screen .vtx-blink,
+  .vtx-screen .vtx-cursor,
   .vtx-crt .vtx-display::before {
     animation: none;
   }
@@ -339,6 +356,25 @@
 @media (prefers-reduced-motion: reduce) {
   .vtx-key { transition: none; }
 }
+
+/* VideotexTerminal: a transparent input over the screen takes what is typed, and the keyboard of a phone. */
+.vtx-terminal { display: grid; justify-items: center; gap: 20px; }
+.vtx-terminal-screen { position: relative; width: 100%; }
+
+.vtx-terminal-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px; /* At least 16px: iOS zooms into smaller inputs on focus. */
+}
+
+.vtx-terminal-screen:focus-within .vtx-screen { outline: 2px solid var(--vtx-c3); outline-offset: 4px; }
 
 /* InputField and TextArea on a screen: cells drawn under a transparent native input */
 

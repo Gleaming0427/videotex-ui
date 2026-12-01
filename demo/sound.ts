@@ -65,3 +65,11 @@ export function playConnection(): void {
     return 0.7 * fsk(down, t, step, 1200, 1300, 2100, idle) + 0.3 * fsk(up, t, step, 75, 390, 450, idle);
   });
 }
+
+/**
+ * The bell of a Videotex service (code BEL): "a sound of less than a second" (STUM 1B, part 2, ch. 2, §1.2.6.1).
+ * Its pitch and length are our choice: the STUM does not give them.
+ */
+export function playBell(): void {
+  play(0.25, 0.2, (time) => Math.sign(Math.sin(2 * Math.PI * 880 * time)));
+}

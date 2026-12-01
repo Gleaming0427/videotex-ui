@@ -19,6 +19,10 @@ export interface RenderPageOptions {
    * Used for progressive display. Default: all.
    */
   readonly visible?: (index: number) => boolean;
+  /** Cell of the cursor, drawn in the complementary colors when `cursorOn` is true (the default). */
+  readonly cursor?: { readonly row: number; readonly col: number } | null;
+  /** Which half of the cursor's blinking: true draws it, false leaves the cell as it is. Default: true. */
+  readonly cursorOn?: boolean;
 }
 
 export interface PageImage {
@@ -73,7 +77,7 @@ function drawGlyph(dots: Uint8Array, cell: Cell, row: number, col: number): void
 
 /** Palette index of every dot of the screen. */
 export function renderPageDots(page: Page, options: Omit<RenderPageOptions, 'palette' | 'scale'> = {}): Uint8Array {
-  const { blinkOn = true, visible = () => true } = options;
+  const { blinkOn = true, visible = () => true, cursor, cursorOn = true } = options;
   const dots = new Uint8Array(SCREEN_WIDTH * SCREEN_HEIGHT);
   const shown = (row: number, col: number) => visible(row * COLS + col);
   // Backgrounds, then ordinary characters, then double sizes, which cover their neighbours.
@@ -89,6 +93,14 @@ export function renderPageDots(page: Page, options: Omit<RenderPageOptions, 'pal
         if (cell.covered || !shown(row, col) || (cell.size !== 'normal') !== doubles || (cell.blink && !blinkOn)) continue;
         drawGlyph(dots, cell, row, col);
       }
+    }
+  }
+  if (cursor && cursorOn && cursor.row >= 0 && cursor.row < ROWS && cursor.col >= 0 && cursor.col < COLS) {
+    // The cursor alternates the cell, character and background, with the complementary colors; it covers one
+    // cell only (STUM 1B, part 2, ch. 2, §1.2.6.4). Colors are 3 bits, red, green and blue: the complement is 7 - c.
+    for (let y = 0; y < CELL_HEIGHT; y++) {
+      const start = (cursor.row * CELL_HEIGHT + y) * SCREEN_WIDTH + cursor.col * CELL_WIDTH;
+      for (let x = start; x < start + CELL_WIDTH; x++) dots[x] = 7 - dots[x]!;
     }
   }
   return dots;

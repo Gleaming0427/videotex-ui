@@ -61,10 +61,18 @@ export function pageToText(page: Page, options: PageToTextOptions = {}): string 
     .join('\n');
 }
 
-/** Lines of text for screen readers: mosaics left out, spaces collapsed, empty lines removed. */
+/**
+ * Lines of text for screen readers: mosaics left out, spaces collapsed, empty lines removed. The cells a
+ * double-size character covers are left out too, so a word in double width reads as one word.
+ */
 export function pageToPlainText(page: Page): string[] {
-  return pageToText(page)
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
+  return page.cells
+    .map((row) =>
+      row
+        .map((cell) => (cell.covered ? '' : cell.set === 'G1' ? ' ' : cell.char))
+        .join('')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
     .filter((line) => line.length > 0);
 }
