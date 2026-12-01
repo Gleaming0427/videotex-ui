@@ -2,11 +2,15 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
-## Unreleased
+## 0.2.1 (2026-12-01)
 
 ### Fixed
 
 - `TextArea` used on its own: a row of dots no longer shows above the first line.
+
+### Added
+
+- In the repository, not in the package: `examples/vite`, a small service made with videotex-ui, to open on StackBlitz or run with `npm run dev`.
 
 ## 0.2.0 (2026-12-01)
 

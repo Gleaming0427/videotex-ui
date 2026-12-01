@@ -8,3 +8,5 @@ coverage/
 .env.*
 r/
 *.tgz
+# The example installs videotex-ui from npm, like a project of its own.
+examples/*/package-lock.json

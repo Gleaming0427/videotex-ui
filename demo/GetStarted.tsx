@@ -1,5 +1,5 @@
 import { CopyButton } from './CopyButton';
-import { CHANGELOG, DOCS, docs, INSTALL, ISSUES, SHADCN, SPECS } from './links';
+import { CHANGELOG, DOCS, docs, INSTALL, ISSUES, SHADCN, SPECS, STACKBLITZ } from './links';
 
 const EXAMPLE = `import { FunctionKeys, Menu, PageBuilder, Screen, Title } from 'videotex-ui';
 import 'videotex-ui/styles.css';
@@ -34,7 +34,10 @@ export function GetStarted() {
   return (
     <section className="demo-start" aria-labelledby="start-heading">
       <h2 id="start-heading">Get started</h2>
-      <p className="demo-note">React 18 or later. The package has no other dependency.</p>
+      <p className="demo-note">
+        React 18 or later. The package has no other dependency. To try it without installing anything,{' '}
+        <a href={STACKBLITZ}>open a small example service on StackBlitz</a>.
+      </p>
       <h3>With npm</h3>
       <Command text={INSTALL} what="the npm command" />
       <div className="demo-code-block">
