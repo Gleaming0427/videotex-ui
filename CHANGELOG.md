@@ -2,6 +2,19 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
+## Unreleased
+
+### Added
+
+- Live services: `useVideotexSocket(url, options)` connects a screen to a Videotex service over a WebSocket. What arrives is drawn at 1,200 baud by default; function keys and typed text go back as a Minitel keyboard sends them. The demo can connect to a service.
+- `VideotexDecoder`: draws a stream that arrives in parts; a sequence cut between two parts waits for the rest.
+- `keyboardBytes(text)` and `functionKeyBytes(key)`: the bytes a Minitel keyboard sends (STUM 1B, part 2, ch. 3, §5.1 and §6).
+- `videotex-ui/element`: `<videotex-screen>`, a custom element without React, for any framework or plain HTML. It draws a page, a .vdt file or a stream on a canvas, progressively and with blinking, and keeps the text for screen readers.
+
+### Changed
+
+- `pageToPlainText` leaves out the cells a double-size character covers, so a word in double width reads as one word ("HELLO", was "H E L L O"). `Screen` gives this text to screen readers.
+
 ## 0.2.1 (2026-12-01)
 
 ### Fixed

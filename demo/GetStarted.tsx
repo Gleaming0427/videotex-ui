@@ -21,6 +21,13 @@ export function Home() {
   );
 }`;
 
+const ELEMENT = `<videotex-screen src="home.vdt" baud="1200"></videotex-screen>
+
+<script type="module">
+  import { defineVideotexScreen } from 'videotex-ui/element';
+  defineVideotexScreen();
+</script>`;
+
 function Command({ text, what }: { text: string; what: string }) {
   return (
     <div className="demo-command">
@@ -45,6 +52,18 @@ export function GetStarted() {
           <code>{EXAMPLE}</code>
         </pre>
         <CopyButton text={EXAMPLE} what="the example" />
+      </div>
+      <h3>Without React</h3>
+      <p className="demo-note">
+        <code>videotex-ui/element</code> registers <code>&lt;videotex-screen&gt;</code>, a custom element for Vue, Svelte,
+        Angular or plain HTML. It draws a page or a .vdt file on a canvas, keeps its text for screen readers, and has
+        no React inside.
+      </p>
+      <div className="demo-code-block">
+        <pre>
+          <code>{ELEMENT}</code>
+        </pre>
+        <CopyButton text={ELEMENT} what="the custom element example" />
       </div>
       <h3>With the shadcn CLI</h3>
       <p className="demo-note">

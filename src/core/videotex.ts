@@ -86,6 +86,9 @@ interface Zone {
 
 const NO_ZONE: Zone = Object.freeze({ bg: 0, underline: false, masked: false });
 
+/** Thrown when a stream ends inside a sequence: its start is kept for the next part. */
+const INCOMPLETE = Symbol('incomplete sequence');
+
 /** One position of the page memory. Zone attributes are worked out when the page is shown. */
 interface Slot {
   readonly g1: boolean;
@@ -161,12 +164,19 @@ class Terminal {
   /** Position and attributes before going to row 0, given back by LF. */
   #saved: { row: number; col: number; state: CharacterState; latent: LatentZone | null; serial: Zone } | null = null;
 
-  run(bytes: Uint8Array): void {
+  /**
+   * Draws the bytes and returns how many were used. With `streaming`, a sequence cut by the end of the
+   * bytes is left for later: the count stops before it. Without, it is dropped.
+   */
+  run(bytes: Uint8Array, streaming = false): number {
     let i = 0;
+    let inSequence = false;
     // NUL is ignored everywhere, even inside sequences (STUM 1B, §1.2.6.1).
     const next = (): number | undefined => {
       while (i < bytes.length && (bytes[i]! & 0x7f) === NUL) i++;
-      return i < bytes.length ? bytes[i++]! & 0x7f : undefined;
+      if (i < bytes.length) return bytes[i++]! & 0x7f;
+      if (streaming && inSequence) throw INCOMPLETE;
+      return undefined;
     };
     // Inside a sequence, a C0 code ends it and is then handled (resynchronisation, STUM 1B, §1.2.8).
     const param = (): number | undefined => {
@@ -176,99 +186,115 @@ class Terminal {
       return undefined;
     };
 
-    for (let b = next(); b !== undefined; b = next()) {
-      if (b >= SP) {
-        this.#graphic(b);
-        continue;
+    // Every handler reads all the bytes of its sequence before it changes anything, so a sequence cut short
+    // changes nothing and can be read again from its start.
+    for (;;) {
+      const start = i;
+      inSequence = false;
+      const b = next();
+      if (b === undefined) return bytes.length;
+      inSequence = true;
+      try {
+        this.#code(b, next, param);
+      } catch (error) {
+        if (error === INCOMPLETE) return start;
+        throw error;
       }
-      switch (b) {
-        case BS:
-          this.#back();
-          break;
-        case HT:
-          this.#forward();
-          break;
-        case LF:
-          this.#down();
-          break;
-        case VT:
-          if (this.#row > 1) this.#row -= 1;
-          else if (this.#row === 1) this.#row = LAST_ROW;
-          break;
-        case CR:
-          this.#col = 0;
-          break;
-        case FF:
-          for (let row = 1; row < ROWS; row++) this.#memory[row]!.fill(BLACK);
-          this.#home();
-          break;
-        case RS:
-          this.#home();
-          break;
-        case US: {
-          const row = param();
-          const col = row === undefined ? undefined : param();
-          if (row === undefined || col === undefined) break;
-          if (row >= 0x40 && col >= 0x41 && row - 0x40 < ROWS && col - 0x40 <= COLS) this.#moveTo(row - 0x40, col - 0x41);
-          break;
-        }
-        case CAN:
-          for (let col = this.#col; col < COLS; col++) this.#memory[this.#row]![col] = this.#blank();
-          break;
-        case SO:
-          // Size and inverse do not apply to mosaics and stay cancelled; underlining stops (STUM 1B, §1.2.4.2-3).
-          this.#state = { ...this.#state, g1: true, size: 'normal', inverse: false };
-          this.#serial = { ...this.#serial, underline: false };
-          if (this.#latent) {
-            delete this.#latent.underline;
-            if (Object.keys(this.#latent).length === 0) this.#latent = null;
-          }
-          break;
-        case SI:
-          this.#state = { ...this.#state, g1: false, disjoint: false };
-          break;
-        case SS2: {
-          if (this.#state.g1) break;
-          const code = param();
-          if (code === undefined) break;
-          const accent = G2_ACCENTS.get(code);
-          if (accent === undefined) {
-            this.#putText(G2_SYMBOLS.get(code) ?? UNKNOWN);
-            break;
-          }
-          const letter = param();
-          if (letter === undefined) break;
-          const base = this.#g0Char(letter);
-          const accented = (base + accent).normalize('NFC');
-          // An accent on a letter the Minitel has no accented form for shows the letter alone.
-          this.#putText(ACCENTED.includes(accented) ? accented : base);
-          break;
-        }
-        case REP: {
-          const count = param();
-          if (count === undefined || count < 0x40 || !this.#last) break;
-          const last = this.#last;
-          for (let n = 0; n < count - 0x40; n++) {
-            if (last.g1) this.#putMosaic(last.mask);
-            else this.#putText(last.char);
-          }
-          break;
-        }
-        case ESC:
-          this.#escape(param, next);
-          break;
-        case SEP:
-        case SS3:
-          param();
-          break;
-        case SUB:
-          // Error symbol: a full block with the current attributes (STUM 1B, §1.2.8).
-          this.#putMosaic(SIXEL_FULL);
-          break;
-        default:
-          // BEL, cursor on and off, and the codes without an action on the screen.
-          break;
+    }
+  }
+
+  #code(b: number, next: () => number | undefined, param: () => number | undefined): void {
+    if (b >= SP) {
+      this.#graphic(b);
+      return;
+    }
+    switch (b) {
+      case BS:
+        this.#back();
+        break;
+      case HT:
+        this.#forward();
+        break;
+      case LF:
+        this.#down();
+        break;
+      case VT:
+        if (this.#row > 1) this.#row -= 1;
+        else if (this.#row === 1) this.#row = LAST_ROW;
+        break;
+      case CR:
+        this.#col = 0;
+        break;
+      case FF:
+        for (let row = 1; row < ROWS; row++) this.#memory[row]!.fill(BLACK);
+        this.#home();
+        break;
+      case RS:
+        this.#home();
+        break;
+      case US: {
+        const row = param();
+        const col = row === undefined ? undefined : param();
+        if (row === undefined || col === undefined) break;
+        if (row >= 0x40 && col >= 0x41 && row - 0x40 < ROWS && col - 0x40 <= COLS) this.#moveTo(row - 0x40, col - 0x41);
+        break;
       }
+      case CAN:
+        for (let col = this.#col; col < COLS; col++) this.#memory[this.#row]![col] = this.#blank();
+        break;
+      case SO:
+        // Size and inverse do not apply to mosaics and stay cancelled; underlining stops (STUM 1B, §1.2.4.2-3).
+        this.#state = { ...this.#state, g1: true, size: 'normal', inverse: false };
+        this.#serial = { ...this.#serial, underline: false };
+        if (this.#latent) {
+          delete this.#latent.underline;
+          if (Object.keys(this.#latent).length === 0) this.#latent = null;
+        }
+        break;
+      case SI:
+        this.#state = { ...this.#state, g1: false, disjoint: false };
+        break;
+      case SS2: {
+        if (this.#state.g1) break;
+        const code = param();
+        if (code === undefined) break;
+        const accent = G2_ACCENTS.get(code);
+        if (accent === undefined) {
+          this.#putText(G2_SYMBOLS.get(code) ?? UNKNOWN);
+          break;
+        }
+        const letter = param();
+        if (letter === undefined) break;
+        const base = this.#g0Char(letter);
+        const accented = (base + accent).normalize('NFC');
+        // An accent on a letter the Minitel has no accented form for shows the letter alone.
+        this.#putText(ACCENTED.includes(accented) ? accented : base);
+        break;
+      }
+      case REP: {
+        const count = param();
+        if (count === undefined || count < 0x40 || !this.#last) break;
+        const last = this.#last;
+        for (let n = 0; n < count - 0x40; n++) {
+          if (last.g1) this.#putMosaic(last.mask);
+          else this.#putText(last.char);
+        }
+        break;
+      }
+      case ESC:
+        this.#escape(param, next);
+        break;
+      case SEP:
+      case SS3:
+        param();
+        break;
+      case SUB:
+        // Error symbol: a full block with the current attributes (STUM 1B, §1.2.8).
+        this.#putMosaic(SIXEL_FULL);
+        break;
+      default:
+        // BEL, cursor on and off, and the codes without an action on the screen.
+        break;
     }
   }
 
@@ -628,6 +654,43 @@ export function decodeVideotex(data: Uint8Array | ArrayBuffer | string): Page {
   return terminal.page();
 }
 
+/** Longest unfinished sequence kept between two parts of a stream; past it, the bytes are read as they are. */
+const MAX_PENDING = 4096;
+
+/**
+ * Draws a stream that arrives in parts, such as the messages of a WebSocket: the screen stays between two
+ * parts, and a sequence cut between them waits for the rest. One `write` of a whole stream gives the same
+ * page as `decodeVideotex`.
+ */
+export class VideotexDecoder {
+  readonly #terminal = new Terminal();
+  #pending = new Uint8Array(0);
+  #page: Page | null = null;
+
+  /** Adds bytes to the stream (a string is read as one byte per character) and returns the page. */
+  write(data: Uint8Array | ArrayBuffer | string): Page {
+    const part = bytesOf(data);
+    let bytes = part;
+    if (this.#pending.length > 0) {
+      bytes = new Uint8Array(this.#pending.length + part.length);
+      bytes.set(this.#pending);
+      bytes.set(part, this.#pending.length);
+    }
+    this.#pending = bytes.slice(this.#terminal.run(bytes, true));
+    if (this.#pending.length > MAX_PENDING) {
+      this.#terminal.run(this.#pending);
+      this.#pending = new Uint8Array(0);
+    }
+    this.#page = null;
+    return this.page;
+  }
+
+  /** The page as it shows now. */
+  get page(): Page {
+    return (this.#page ??= this.#terminal.page());
+  }
+}
+
 // Encoding
 
 const LINE_CODES: ReadonlyMap<string, number> = new Map([...[...G0_SPECIAL].map(([code, char]) => [char, code] as const), ['|', 0x7c]]);
@@ -651,6 +714,27 @@ function textBytes(char: string): number[] {
     return [SS2, ACCENT_CODES.get(mark!)!, letter!.charCodeAt(0)];
   }
   return [UNKNOWN.charCodeAt(0)];
+}
+
+/** In G2 for the screen, but not on the keyboard (STUM 1B, part 2, ch. 3, §5.1). */
+const NOT_ON_KEYBOARD = '¼½¾';
+
+/**
+ * Bytes a Minitel 1B keyboard sends for this text in Videotex mode: G0 codes, SS2 sequences for £ § ° ± ←
+ * → ↓ ÷ Œ œ ß, and for an accented letter the accent (SS2 then its code) then the letter; a line break is
+ * CR (STUM 1B, part 2, ch. 3, §5.1). Characters the keyboard cannot send are left out.
+ */
+export function keyboardBytes(text: string): Uint8Array {
+  const out: number[] = [];
+  for (const char of text.replace(/\r\n?/g, '\n').normalize('NFC')) {
+    if (char === '\n') out.push(CR);
+    else if (!NOT_ON_KEYBOARD.includes(char)) {
+      const bytes = textBytes(char);
+      // textBytes writes a low bar for what it cannot encode.
+      if (char === UNKNOWN || bytes.length !== 1 || bytes[0] !== UNKNOWN.charCodeAt(0)) out.push(...bytes);
+    }
+  }
+  return Uint8Array.from(out);
 }
 
 function sameCell(a: Cell, b: Cell): boolean {

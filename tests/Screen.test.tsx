@@ -39,7 +39,7 @@ describe('Screen', () => {
   it('exposes the text of the page and an accessible name', () => {
     const { getByRole, getByText } = render(<Screen page={page} aria-label="Home" />);
     expect(getByRole('figure', { name: 'Home' })).toBeTruthy();
-    expect(getByText('H E L L O')).toBeTruthy();
+    expect(getByText('HELLO')).toBeTruthy();
     expect(getByText('Choice')).toBeTruthy();
   });
 

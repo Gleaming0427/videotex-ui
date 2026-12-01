@@ -53,6 +53,11 @@ export const FUNCTION_KEY_CODES: Readonly<Record<FunctionKeyName, number>> = Obj
   next: 0x48,
 });
 
+/** Bytes a function key sends to the service: SEP then the key's code (STUM 1B, part 2, ch. 3, §6). */
+export function functionKeyBytes(key: FunctionKeyName): Uint8Array {
+  return Uint8Array.of(SEP, FUNCTION_KEY_CODES[key]);
+}
+
 /** A `KeyboardEvent.key` value per function key. Shift is allowed (for '?'); Ctrl, Alt and Meta are not. */
 export type FunctionKeyShortcuts = Readonly<Partial<Record<FunctionKeyName, string>>>;
 

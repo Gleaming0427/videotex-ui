@@ -25,6 +25,10 @@ const RESOLUTIONS = [
 
 const CONSUMER = `import { FunctionKeys, Menu, PageBuilder, Screen, type ScreenProps } from 'videotex-ui';
 import 'videotex-ui/styles.css';
+import { defineVideotexScreen, type VideotexScreenElement } from 'videotex-ui/element';
+
+defineVideotexScreen();
+export const element = (screen: VideotexScreenElement) => screen.write(new Uint8Array([0x0c]));
 
 const page = new PageBuilder().moveTo(3, 2).print('HELLO', { fg: 'yellow', size: 'double-size' }).build();
 const props: ScreenProps = { page, crt: true, baud: 1200 };
@@ -43,6 +47,9 @@ for (const name of ['Screen', 'FunctionKeys', 'Title', 'StatusRow', 'Frame', 'In
 }
 const page = new m.PageBuilder().moveTo(1, 1).print('OK').build();
 if (m.pageToPlainText(page).join('|') !== 'OK') throw new Error('PageBuilder output is wrong');
+// The custom element imports without a DOM, and registers nothing there.
+const element = await import('videotex-ui/element');
+element.defineVideotexScreen();
 const css = import.meta.resolve('videotex-ui/styles.css');
 if (!css.endsWith('/dist/videotex-ui.css')) throw new Error('videotex-ui/styles.css resolves to ' + css);
 `;
@@ -124,7 +131,7 @@ try {
   writeFileSync(join(project, 'runtime.mjs'), RUNTIME);
   try {
     execFileSync(process.execPath, ['runtime.mjs'], { cwd: project, encoding: 'utf8', stdio: 'pipe' });
-    console.log('✓ Node imports the package and resolves videotex-ui/styles.css');
+    console.log('✓ Node imports the package and videotex-ui/element, and resolves videotex-ui/styles.css');
   } catch (error) {
     fail(`Node cannot use the package:\n${error.stderr || error.message}`);
   }

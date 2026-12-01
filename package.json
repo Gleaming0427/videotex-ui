@@ -37,6 +37,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/videotex-ui.js"
     },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    },
     "./styles.css": {
       "types": "./dist/videotex-ui.css.d.ts",
       "default": "./dist/videotex-ui.css"

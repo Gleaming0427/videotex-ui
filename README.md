@@ -20,12 +20,14 @@ A React UI kit inspired by the French Minitel and Videotex: a 40 × 25 screen dr
 - **Videotex UI**, the project's own pixel font, served with your site.
 - **Two renderers**, DOM or canvas, which draw the characters of the font dot for dot the same, and PNG export.
 - **Videotex streams**: read and write `.vdt` files. The demo pages read back the same in the MiEdit emulator ([details](docs/SPECS.md#checked-against-miedit)).
+- **Live services**: `useVideotexSocket` connects a screen to a Videotex service over a WebSocket; keys and text go back as a Minitel keyboard sends them.
+- **Without React**: `<videotex-screen>`, a custom element for Vue, Svelte, Angular or plain HTML.
 - **Pictures to mosaics**: any image converted to 2 × 3 mosaic characters in 8 colors.
-- **No dependency** besides React 18 or later. ES modules with TypeScript types, and a shadcn registry to copy the source instead.
+- **No dependency** besides React 18 or later, and none at all for the custom element. ES modules with TypeScript types, and a shadcn registry to copy the source instead.
 
 ## Contents
 
-[Install](#install) · [Usage](#usage) · [`PageBuilder`](#pagebuilder) · [`Screen`](#screen) · [Components](#components-on-the-screen-or-on-their-own) · [`Mosaic`](#mosaic-and-the-image-converter) · [`FunctionKeys`](#functionkeys) · [404 page example](#example-a-404-page) · [Videotex streams](#videotex-streams-vdt) · [Development](#development) · [License](#license)
+[Install](#install) · [Usage](#usage) · [`PageBuilder`](#pagebuilder) · [`Screen`](#screen) · [Components](#components-on-the-screen-or-on-their-own) · [`Mosaic`](#mosaic-and-the-image-converter) · [`FunctionKeys`](#functionkeys) · [404 page example](#example-a-404-page) · [Videotex streams](#videotex-streams-vdt) · [Live services](#live-services-over-websocket) · [Without React](#without-react-videotex-screen) · [Development](#development) · [License](#license)
 
 ## Install
 
@@ -296,10 +298,70 @@ const blob = new Blob([encodeVideotex(page)], { type: 'application/octet-stream'
 | `decodeVideotex(stream)` | Draws a stream like a Minitel 1B in Videotex mode: positioning (US, CSI), attributes, repetition (REP), the G0, G1 and G2 sets, row 0, erasing, masking. A string is read as one byte per character |
 | `encodeVideotex(page)` | Writes a page as a stream: FF, then each row with its attributes, REP for repeats |
 | `videotexMismatches(page)` | The cells a Minitel cannot show exactly |
+| `new VideotexDecoder()`, `.write(bytes)`, `.page` | Draws a stream that arrives in parts: a sequence cut between two parts waits for the rest |
+| `keyboardBytes(text)` | The bytes a Minitel keyboard sends for some text: G0 codes, SS2 for £ § ß Œ œ and the accents (STUM 1B, part 2, ch. 3, §5.1) |
+| `functionKeyBytes(key)` | The bytes of a function key: SEP then its code |
 
 On a Minitel, the background of text, its underline and masking are zone attributes: they change on a delimiter, the first space after the attribute or a mosaic, and a delimiter is never underlined. `decodeVideotex` follows these rules. `PageBuilder` gives each cell its own attributes, so a page can ask for what a Minitel cannot do, such as a new background starting on a letter at the left edge. `encodeVideotex` then gets as close as it can, and `videotexMismatches` lists the cells that differ. Characters outside the Minitel's sets become a low bar. Not supported: scroll mode, and double-size characters that overlap each other.
 
 Pages written by `encodeVideotex` read back the same in [MiEdit](https://github.com/Zigazou/miedit), a Minitel page editor: the 16 pages of the demo, and 600 random pages except for known cases (characters MiEdit lacks, double width on row 0, overlapping double sizes, inverse double heights over two backgrounds). Details and how to run the check: [docs/SPECS.md](docs/SPECS.md#checked-against-miedit).
+
+### Live services over WebSocket
+
+`useVideotexSocket(url, options)` connects a screen to a Videotex service. What the service sends is drawn as a Minitel 1B would, at 1,200 baud by default; the function keys and what is typed go back as a Minitel keyboard sends them.
+
+```tsx
+import { FunctionKeys, Screen, useVideotexSocket } from 'videotex-ui';
+
+export function Terminal() {
+  const service = useVideotexSocket('wss://example.org/videotex');
+  return (
+    <>
+      {/* Click the screen, then type: the characters go to the service. */}
+      <div tabIndex={0} onKeyDown={service.onKeyDown}>
+        <Screen page={service.page} aria-label="Videotex service" />
+      </div>
+      <FunctionKeys shortcuts onKey={service.sendKey} />
+    </>
+  );
+}
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `baud` | `1200` | Draws what arrives at this speed, so pages build up as on a Minitel; `false` draws it as it comes |
+| `sendAs` | `'text'` | `'text'` frames with one character per byte, as MiEdit's emulator sends them, or `'binary'` |
+| `localEcho` | `false` | Shows what is typed without waiting for the service to send it back |
+| `protocols`, `createSocket` | | WebSocket subprotocols; another way to make the socket (tests, another transport) |
+
+It returns `page`, `status` (`'idle'`, `'connecting'`, `'open'`, `'closed'` or `'error'`), `sendKey(key)`, `sendText(text)`, `sendBytes(bytes)`, `onKeyDown` and `close()`. A `null` address stays disconnected; a new address starts a new screen. A page served over https can only open `wss://` addresses ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_client_applications)), except on `localhost`. The demo can connect to a service: enter its address under the screen.
+
+### Without React: `<videotex-screen>`
+
+`videotex-ui/element` is a custom element that works in any page or framework. It draws on a canvas with the same renderer as `Screen renderer="canvas"`, keeps the text of the page for screen readers, and imports no React.
+
+```html
+<videotex-screen src="home.vdt" baud="1200"></videotex-screen>
+
+<script type="module">
+  import { defineVideotexScreen } from 'videotex-ui/element';
+  defineVideotexScreen();
+
+  const screen = document.querySelector('videotex-screen');
+  // A page made with PageBuilder or decodeVideotex: screen.page = page;
+  // Or a stream, part by part: screen.write(bytes);
+</script>
+```
+
+| Attribute | What it does |
+| --- | --- |
+| `src` | A .vdt file to show |
+| `baud` | Draws each new page at this speed (1200 on a Minitel); a stream written with `write()` shows as it comes |
+| `palette` | `color` (default) or `monochrome` |
+| `scale` | CSS pixels per dot; by default the largest whole number that fits the width |
+| `blink` | `false` stops blinking |
+
+Properties and methods: `page`, `write(bytes)`, `clear()`. Events: `load` and `error` for `src`, `revealend` at the end of a progressive display. The element is a `figure` named "Videotex screen" unless the page gives it another role or `aria-label`. `defineVideotexScreen(name)` registers it under another name; on a server, it does nothing.
 
 ## Development
 

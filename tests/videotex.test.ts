@@ -3,7 +3,8 @@ import { PageBuilder } from '../src/core/builder';
 import type { Cell } from '../src/core/cell';
 import { SIXEL_FULL } from '../src/core/mosaic';
 import { pageToText, type Page } from '../src/core/page';
-import { decodeVideotex, encodeVideotex, videotexMismatches } from '../src/core/videotex';
+import { functionKeyBytes } from '../src/core/keys';
+import { decodeVideotex, encodeVideotex, keyboardBytes, VideotexDecoder, videotexMismatches } from '../src/core/videotex';
 
 // Control codes, as named in the STUM 1B.
 const [BS, LF, CR, FF, SO, SI, REP, SS2, ESC, US, SP] = [0x08, 0x0a, 0x0d, 0x0c, 0x0e, 0x0f, 0x12, 0x19, 0x1b, 0x1f, 0x20];
@@ -216,5 +217,64 @@ describe('encodeVideotex', () => {
     const shifted = new PageBuilder().moveTo(3, 4).print('Blue', { bg: 'blue' }).build();
     // The space before the word takes the new background: the only difference.
     expect(videotexMismatches(shifted)).toEqual([{ row: 3, col: 3 }]);
+  });
+});
+
+describe('VideotexDecoder: a stream in parts', () => {
+  // A page with text, accents, sizes, mosaics, zone attributes and repeats, then a move to row 0 and back.
+  const page = new PageBuilder()
+    .fill(1, 0, 3, 40, { bg: 'blue' })
+    .moveTo(3, 2).print('Météo à Lyon', { fg: 'yellow', size: 'double-size', bg: 'blue' })
+    .moveTo(6, 2).print('œuvre £ ß', { underline: true })
+    .moveTo(8, 0).mosaic([SIXEL_FULL, SIXEL_FULL, 0b010101, 0b101010], { fg: 'green', bg: 'red', underline: true })
+    .moveTo(10, 4).print('..........', { fg: 'cyan', inverse: true })
+    .build();
+  const stream = Uint8Array.from([...encodeVideotex(page), US, 0x40, 0x41, ...bytes('row 0'), LF, ...bytes('back')]);
+  const whole = decodeVideotex(stream);
+  const same = (a: Page, b: Page) => expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+
+  it('gives the same page as decodeVideotex, wherever the stream is cut', () => {
+    for (let cut = 0; cut <= stream.length; cut++) {
+      const decoder = new VideotexDecoder();
+      decoder.write(stream.slice(0, cut));
+      same(decoder.write(stream.slice(cut)), whole);
+    }
+  });
+
+  it('gives the same page when every byte comes alone', () => {
+    const decoder = new VideotexDecoder();
+    for (const byte of stream) decoder.write(Uint8Array.of(byte));
+    same(decoder.page, whole);
+  });
+
+  it('waits for the rest of a sequence cut in two', () => {
+    const decoder = new VideotexDecoder();
+    expect(text(decoder.write(bytes(US, 0x45)), 5).trim()).toBe('');
+    expect(at(decoder.write(bytes(0x59, 'A')), 5, 24).char).toBe('A');
+    // An accent then its letter, in two parts.
+    expect(at(decoder.write(bytes(SS2, 0x42)), 5, 25).char).toBe(' ');
+    expect(at(decoder.write(bytes('e')), 5, 25).char).toBe('é');
+  });
+});
+
+describe('keyboard', () => {
+  it('sends text as a Minitel 1B keyboard: G0, then SS2 for G2 and accents (STUM 2-3 §5.1)', () => {
+    expect([...keyboardBytes('Ab1')]).toEqual([0x41, 0x62, 0x31]);
+    expect([...keyboardBytes('é')]).toEqual([SS2, 0x42, 0x65]);
+    expect([...keyboardBytes('ç')]).toEqual([SS2, 0x4b, 0x63]);
+    expect([...keyboardBytes('ü')]).toEqual([SS2, 0x48, 0x75]);
+    expect([...keyboardBytes('£§ß')]).toEqual([SS2, 0x23, SS2, 0x27, SS2, 0x7b]);
+    expect([...keyboardBytes('Œœ')]).toEqual([SS2, 0x6a, SS2, 0x7a]);
+    expect([...keyboardBytes('a\r\nb\n')]).toEqual([0x61, CR, 0x62, CR]);
+  });
+
+  it('leaves out what the keyboard cannot send', () => {
+    expect([...keyboardBytes('½ €好')]).toEqual([SP]);
+    expect([...keyboardBytes('_')]).toEqual([0x5f]);
+  });
+
+  it('sends a function key as SEP then its code (STUM 2-3 §6)', () => {
+    expect([...functionKeyBytes('send')]).toEqual([0x13, 0x41]);
+    expect([...functionKeyBytes('next')]).toEqual([0x13, 0x48]);
   });
 });

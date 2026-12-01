@@ -111,6 +111,7 @@ Before this check, `decodeVideotex` gave a delimiter the zone to its left, so te
 | Look | Function keys differ in shape and color; Envoi is green | `videotex.css` | STUM 1-4 §2.4 | Verified (our Send key is green) |
 | Layout | Two rows of four: Sommaire, Annulation, Retour, Répétition, then Guide, Correction, Suite, Envoi | `keys.ts` | STUM 1-4, keyboard photos (Matra, RTIC and Telic models) | Partly verified (fixed on 2026-11-27: was two columns): two rows of four on all three models, with Sommaire and Annulation first on the top row and the green Envoi last on the bottom row; the other labels are not legible in the photos |
 | Keyboard shortcuts | Enter for Envoi, Escape for Annulation… | `keys.ts` | — | Our choice |
+| Codes sent by the keyboard | Characters as G0 codes; £ § ° ± ← → ↓ ÷ Œ œ ß as SS2 then their G2 code; an accented letter as the accent (SS2, then 0x41 grave, 0x42 acute, 0x43 circumflex, 0x48 diaeresis, 0x4B cedilla) then the letter; ⏎ as CR. ¼ ½ ¾ are not on the keyboard | `videotex.ts` (`keyboardBytes`) | STUM 2-3 §5.1 (tables of the codes sent in Videotex mode) | Verified |
 
 ## Line
 

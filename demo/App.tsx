@@ -7,6 +7,7 @@ import {
   FunctionKeys,
   MINITEL_BAUD,
   Screen,
+  useVideotexSocket,
   type Page,
   type PaletteName,
 } from '../src';
@@ -57,6 +58,14 @@ export function App() {
   const imports = useRef(0);
   const revealKey = imported ? `vdt:${imported.id}` : `${state.page}:${state.replay}`;
   const [displayed, setDisplayed] = useState<string | null>(null);
+  // A Videotex service reached over a WebSocket replaces the fictional one while connected.
+  const [address, setAddress] = useState('');
+  const [liveUrl, setLiveUrl] = useState<string | null>(null);
+  const live = useVideotexSocket(liveUrl, { baud: slow ? MINITEL_BAUD : false });
+  const liveRef = useRef(liveUrl);
+  useEffect(() => {
+    liveRef.current = liveUrl;
+  });
 
   // The message of the messages page is "sent" in steps of 10 %, one every 150 ms.
   useEffect(() => {
@@ -69,6 +78,7 @@ export function App() {
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || isEditable(event.target)) return;
+      if (liveRef.current) return;
       if (/^[0-9]$/.test(event.key)) dispatch({ type: 'input', value: event.key });
     };
     window.addEventListener('keydown', listener);
@@ -131,23 +141,37 @@ export function App() {
           Minitel would at 1,200 baud.
         </p>
         <div className="demo-terminal">
-          <Screen
-            page={imported?.page ?? page}
-            revealKey={revealKey}
-            palette={palette}
-            crt={crt}
-            renderer={renderer}
-            baud={slow ? MINITEL_BAUD : false}
-            onRevealEnd={() => setDisplayed(revealKey)}
-            aria-label={imported ? `Videotex file ${imported.name}` : 'Fictional Videotex service'}
+          {/* While connected to a service, the screen takes the focus and sends what is typed. */}
+          <div
+            className="demo-screen-frame"
+            role={liveUrl ? 'group' : undefined}
+            tabIndex={liveUrl ? 0 : undefined}
+            onKeyDown={liveUrl ? live.onKeyDown : undefined}
+            aria-label={liveUrl ? 'Type here to write to the service' : undefined}
           >
-            {!imported && <Service state={state} dispatch={dispatch} shown={shown} labels={labels} />}
-          </Screen>
+            <Screen
+              page={liveUrl ? live.page : (imported?.page ?? page)}
+              revealKey={liveUrl ? `live:${liveUrl}` : revealKey}
+              palette={palette}
+              crt={crt}
+              renderer={renderer}
+              // A live service is drawn as its bytes arrive, at the line speed: no page-wide reveal.
+              baud={!liveUrl && slow ? MINITEL_BAUD : false}
+              onRevealEnd={() => setDisplayed(revealKey)}
+              aria-label={liveUrl ? `Videotex service at ${liveUrl}` : imported ? `Videotex file ${imported.name}` : 'Fictional Videotex service'}
+            >
+              {!liveUrl && !imported ? <Service state={state} dispatch={dispatch} shown={shown} labels={labels} /> : undefined}
+            </Screen>
+          </div>
           <FunctionKeys
             shortcuts
             layout={layout}
             labels={labels}
             onKey={(key) => {
+              if (liveUrl) {
+                live.sendKey(key);
+                return;
+              }
               setImported(null);
               dispatch({ type: 'key', key });
             }}
@@ -212,6 +236,35 @@ export function App() {
             {slow && displayed === revealKey ? 'Page displayed.' : ''}
           </span>
         </div>
+
+        <form
+          className="demo-live"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setImported(null);
+            setLiveUrl(liveUrl ? null : address.trim() || null);
+          }}
+        >
+          <label>
+            Videotex service over WebSocket
+            <input
+              type="url"
+              placeholder="wss://…"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              disabled={liveUrl !== null}
+              required
+            />
+          </label>
+          <button type="submit">{liveUrl ? 'Disconnect' : 'Connect'}</button>
+          <span className="demo-status" role="status">
+            {liveUrl ? { idle: '', connecting: 'Connecting…', open: 'Connected: click the screen, then type.', closed: 'Connection closed.', error: 'Connection failed.' }[live.status] : ''}
+          </span>
+        </form>
+        <p className="demo-note">
+          Shows a real service with <code>useVideotexSocket</code>: the function keys and what you type go to it. A page
+          served over https can only open wss:// addresses.
+        </p>
       </section>
 
       <MosaicConverter

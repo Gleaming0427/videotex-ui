@@ -14,6 +14,13 @@ export { BigText, type BigTextProps } from './react/BigText';
 export { Table, type TableProps } from './react/Table';
 export { Divider, type DividerProps } from './react/Divider';
 export { TextArea, type TextAreaProps } from './react/TextArea';
+export {
+  useVideotexSocket,
+  type VideotexSocket,
+  type VideotexSocketLike,
+  type VideotexSocketOptions,
+  type VideotexSocketStatus,
+} from './react/useVideotexSocket';
 export { convertImage, imagePixels, loadImage, mosaicToPng, type ConvertImageOptions } from './react/mosaicDom';
 export { drawPage, pageToPng } from './react/pageCanvas';
 export { CellGrid, gridArea, useScreen, type ScreenContextValue, type ScreenLayer } from './react/cells';

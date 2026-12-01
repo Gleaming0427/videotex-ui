@@ -148,7 +148,8 @@ describe('text output', () => {
       .mosaic([SIXEL_FULL, SIXEL_FULL])
       .print('  Type   1')
       .build();
-    expect(pageToPlainText(page)).toEqual(['SERVICE', 'H E L L O', 'Type 1']);
+    // A word in double width reads as one word: the covered cells are left out.
+    expect(pageToPlainText(page)).toEqual(['SERVICE', 'HELLO', 'Type 1']);
   });
 
   it('can write mosaics as Unicode', () => {
