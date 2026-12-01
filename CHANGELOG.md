@@ -2,16 +2,16 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
-## Unreleased
+## 0.2.0 (2026-12-01)
 
 ### Added
 
-- Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, covering ASCII, the French accented lowercase letters, œ, Œ and a few signs. It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
+- Videotex UI, the project's own pixel font: 5 × 7 glyphs in the 8 × 10 cell, 134 characters: ASCII, the French accented lowercase letters (à â ä ç è é ê ë î ï ô ö ù û ü), œ, Œ, the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕), the arrows and a few signs (£ § « ° ± · » × ß ÷ ’ €). It is embedded in `videotex-ui/styles.css` and used by default, under the SIL Open Font License 1.1 (`OFL.txt`, also copied by the shadcn CLI).
 - `glyphBitmap(char)`, `FONT_CHARACTERS`, `FONT_FAMILY` and `FONT_BASELINE`: the dots of each glyph, for custom renderers.
 - Canvas renderer: `<Screen renderer="canvas">` draws the exact 320 × 250 dots, scaled up without blur, with progressive display and blinking. It draws the same picture as the DOM screen, dot for dot.
-- `renderPage(page, options)`: the page as RGBA pixels, without a browser. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
+- `renderPage(page, options)`: the page as RGBA pixels, without a browser; `renderPageDots(page, options)`: the palette index of each dot; `hasBlinking(page)`. `pageToPng(page, options)` and `drawPage(canvas, page, options)` in the browser.
+- `CellGrid` takes `origin`, the screen row and column of its first cell: on a screen, its cells then show in turn during a progressive display. `ScreenLayer` type.
 - Videotex streams (.vdt): `decodeVideotex(stream)` draws a stream like a Minitel 1B, zone attributes and delimiters included; `encodeVideotex(page)` writes a page as a stream; `videotexMismatches(page)` lists the cells a Minitel cannot show exactly.
-- Font: §, ß and the line drawing of the Minitel G0 set (─ ‾ ▏ │ ▕).
 
 ### Changed
 

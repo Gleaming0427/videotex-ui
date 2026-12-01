@@ -37,7 +37,7 @@ import { Screen } from '@/components/videotex/react/Screen';
 import { PageBuilder } from '@/components/videotex/core';
 ```
 
-Items: `screen`, `function-keys`, `title`, `status-row`, `frame`, `input-field`, `menu`, `mosaic`, and `videotex-ui` for all of them. Every item brings the core and the stylesheet; the CLI skips the files you already have. To pin a version, write it in the address: `videotex-ui@0.1.0/r/screen.json`.
+Items: `screen`, `function-keys`, `title`, `status-row`, `frame`, `input-field`, `menu`, `mosaic`, and `videotex-ui` for all of them. Every item brings the core and the stylesheet; the CLI skips the files you already have. To pin a version, write it in the address: `videotex-ui@0.2.0/r/screen.json`.
 
 ### React Server Components
 
@@ -170,7 +170,7 @@ Functions, for your own tools:
 | `convertImage(src, options)` | browser | Loads and converts a picture |
 | `mosaicToPng(image, { palette, scale })` | browser | A PNG `Blob` |
 
-To build your own component for the screen, use `useScreen()` (null when off screen), `gridArea()` and `CellGrid`, with the cell helpers of the core (`titleRegion`, `fieldRegion`, `cropPage`…).
+To build your own component for the screen, use `useScreen()` (null when off screen), `gridArea()` and `CellGrid` (give it `origin` so its cells show in turn during a progressive display), with the cell helpers of the core (`titleRegion`, `fieldRegion`, `cropPage`…).
 
 ### `FunctionKeys`
 

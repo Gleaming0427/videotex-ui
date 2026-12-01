@@ -10,5 +10,5 @@ export { Menu, type MenuProps } from './react/Menu';
 export { Mosaic, type MosaicProps } from './react/Mosaic';
 export { convertImage, imagePixels, loadImage, mosaicToPng, type ConvertImageOptions } from './react/mosaicDom';
 export { drawPage, pageToPng } from './react/pageCanvas';
-export { CellGrid, gridArea, useScreen, type ScreenContextValue } from './react/cells';
+export { CellGrid, gridArea, useScreen, type ScreenContextValue, type ScreenLayer } from './react/cells';
 export { mosaicStyle } from './react/mosaicStyle';
