@@ -15,6 +15,7 @@ export { Table, type TableProps } from './react/Table';
 export { Divider, type DividerProps } from './react/Divider';
 export { TextArea, type TextAreaProps } from './react/TextArea';
 export { VideotexTerminal, type VideotexTerminalProps } from './react/VideotexTerminal';
+export { useCameraMosaic, type CameraMosaic, type CameraMosaicOptions, type CameraMosaicStatus } from './react/useCameraMosaic';
 export {
   useVideotexSocket,
   type VideotexInputProps,

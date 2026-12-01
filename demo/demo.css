@@ -89,6 +89,7 @@ a:focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 2px; }
 .demo-copy:focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 2px; }
 
 /* Sections after the first one */
+.demo-camera,
 .demo-gallery,
 .demo-start {
   margin-top: 48px;
@@ -437,3 +438,8 @@ kbd {
 }
 
 .demo-footer p { margin: 6px 0; }
+
+/* Camera */
+
+.demo-camera-screen { max-width: 680px; margin: 16px auto 0; }
+.demo-camera .demo-converter-actions label { display: inline-flex; align-items: center; gap: 8px; }
