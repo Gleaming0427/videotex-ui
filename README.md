@@ -1,14 +1,35 @@
 # videotex-ui
 
-A React UI kit inspired by French Videotex: 40 × 25 grid, mosaic graphics, 8 colors, function keys.
+[![npm](https://img.shields.io/npm/v/videotex-ui)](https://www.npmjs.com/package/videotex-ui)
+[![CI](https://github.com/Gleaming0427/videotex-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Gleaming0427/videotex-ui/actions/workflows/ci.yml)
+[![License: MIT and OFL-1.1](https://img.shields.io/badge/license-MIT%20and%20OFL--1.1-blue)](#license)
+
+A React UI kit inspired by the French Minitel and Videotex: a 40 × 25 screen drawn at 1,200 baud, mosaic graphics, 8 colors, function keys.
 
 ![A small web page switches to Videotex mode: the same React components are drawn on a 40 × 25 screen at 1,200 baud](docs/media/demo.gif)
 
-**[Try the demo](https://gleaming0427.github.io/videotex-ui/)**: a fictional Videotex service, a converter that turns your own picture into mosaic characters, and the switch between web and Videotex modes. Any address that does not exist, such as [/nowhere](https://gleaming0427.github.io/videotex-ui/nowhere), shows its [404 page](#example-a-404-page).
+**[Try the demo](https://gleaming0427.github.io/videotex-ui/)**: a fictional Videotex service, a converter that turns your own picture into mosaic characters, the switch between web and Videotex modes, and every component on its own. Any address that does not exist, such as [/nowhere](https://gleaming0427.github.io/videotex-ui/nowhere), shows its [404 page](#example-a-404-page).
+
+## Features
+
+- **14 components**: `Screen`, `FunctionKeys`, `Title`, `BigText`, `StatusRow`, `KeyHint`, `Menu`, `InputField`, `TextArea`, `Table`, `ProgressBar`, `Frame`, `Divider` and `Mosaic`. Placed on a screen, they are drawn with its cells; anywhere else in a page, they keep the Videotex font and colors.
+- **A screen drawn like a Minitel 1B**: progressive display at 1,200 baud, mosaic characters, double sizes, blinking, zone attributes, 8 colors or 8 greys, an optional CRT effect. The values come from the Minitel 1B specifications: [docs/SPECS.md](docs/SPECS.md) gives the source of each one, or says when it is our choice.
+- **Accessible**: components stay real headings, lists, buttons, inputs and tables; screen readers read the text of the page; the interactive components work with a keyboard; `prefers-reduced-motion` turns off blinking, flicker and progressive display.
+- **Videotex UI**, the project's own pixel font, served with your site.
+- **Two renderers**, DOM or canvas, which draw the characters of the font dot for dot the same, and PNG export.
+- **Videotex streams**: read and write `.vdt` files. The demo pages read back the same in the MiEdit emulator ([details](docs/SPECS.md#checked-against-miedit)).
+- **Pictures to mosaics**: any image converted to 2 × 3 mosaic characters in 8 colors.
+- **No dependency** besides React 18 or later. ES modules with TypeScript types, and a shadcn registry to copy the source instead.
+
+## Contents
+
+[Install](#install) · [Usage](#usage) · [`PageBuilder`](#pagebuilder) · [`Screen`](#screen) · [Components](#components-on-the-screen-or-on-their-own) · [`Mosaic`](#mosaic-and-the-image-converter) · [`FunctionKeys`](#functionkeys) · [404 page example](#example-a-404-page) · [Videotex streams](#videotex-streams-vdt) · [Development](#development) · [License](#license)
 
 ## Install
 
 ### With npm
+
+React 18 or later.
 
 ```bash
 npm install videotex-ui
@@ -104,6 +125,8 @@ Both renderers draw the same picture, dot for dot, and support progressive displ
 | `drawPage(canvas, page, options)` | browser | Draws the page in your own canvas, one pixel per dot |
 
 ### Components on the screen, or on their own
+
+![The messages page of the demo: big mosaic letters, a three-line text area, a full progress bar, a table of sent messages and function key hints](docs/media/messages.png)
 
 `Title`, `BigText`, `StatusRow`, `KeyHint`, `Menu`, `InputField`, `TextArea`, `Table`, `ProgressBar`, `Frame`, `Divider` and `Mosaic` work in two ways:
 
@@ -287,7 +310,7 @@ npm run registry         # rewrites registry.json after a source file is added o
 npm run registry:build   # shadcn registry in r/
 npm run check:package    # packs the package and tries it in a throwaway project (types, Node)
 npm run font             # rebuilds the font in videotex.css from src/core/font.ts (Node 22.18 or later)
-npm run record           # GIF and screenshots in docs/media/ (needs Google Chrome and ffmpeg)
+npm run record           # GIF and screenshots in docs/media/, sharing picture of the demo (needs Google Chrome and ffmpeg)
 npm run check:miedit -- path/to/miedit   # reads our .vdt streams with MiEdit's emulator (after npm run build; needs Chrome)
 ```
 

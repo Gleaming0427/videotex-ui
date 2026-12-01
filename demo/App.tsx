@@ -10,6 +10,10 @@ import {
   type Page,
   type PaletteName,
 } from '../src';
+import { Gallery } from './Gallery';
+import { GetStarted } from './GetStarted';
+import { CopyButton } from './CopyButton';
+import { CHANGELOG, DOCS, INSTALL, LEGAL, NPM, REPOSITORY } from './links';
 import { MosaicConverter, type Picture } from './MosaicConverter';
 import { buildPage, INITIAL_STATE, reduce, type DemoAction } from './pages';
 import { Service } from './Service';
@@ -75,94 +79,140 @@ export function App() {
     <main className="demo">
       <header className="demo-header">
         <h1>videotex-ui</h1>
-        <p>React UI kit inspired by French Videotex: 40 × 25 grid, mosaic graphics, 8 colors.</p>
-        <p>
-          <a href="#converter-heading">Turn your own picture into mosaic characters</a>, then see it on the screen.
+        <p className="demo-tagline">
+          A React UI kit inspired by the French Minitel: a 40 × 25 screen drawn at 1,200 baud, mosaic graphics, 8
+          colors, function keys, and 14 accessible components.
         </p>
+        <div className="demo-command">
+          <code>{INSTALL}</code>
+          <CopyButton text={INSTALL} what="the install command" />
+        </div>
+        <nav aria-label="Project">
+          <ul className="demo-nav">
+            <li>
+              <a href={REPOSITORY}>GitHub</a>
+            </li>
+            <li>
+              <a href={NPM}>npm</a>
+            </li>
+            <li>
+              <a href={DOCS}>Documentation</a>
+            </li>
+            <li>
+              <a href={CHANGELOG}>Changelog</a>
+            </li>
+          </ul>
+        </nav>
+        <nav aria-label="On this page">
+          <ul className="demo-nav demo-nav-page">
+            <li>
+              <a href="#service-heading">Service</a>
+            </li>
+            <li>
+              <a href="#converter-heading">Mosaic converter</a>
+            </li>
+            <li>
+              <a href="#modes-heading">Two modes</a>
+            </li>
+            <li>
+              <a href="#gallery-heading">Components</a>
+            </li>
+            <li>
+              <a href="#start-heading">Get started</a>
+            </li>
+          </ul>
+        </nav>
       </header>
 
-      <div className="demo-terminal">
-        <Screen
-          page={imported?.page ?? page}
-          revealKey={revealKey}
-          palette={palette}
-          crt={crt}
-          renderer={renderer}
-          baud={slow ? MINITEL_BAUD : false}
-          onRevealEnd={() => setDisplayed(revealKey)}
-          aria-label={imported ? `Videotex file ${imported.name}` : 'Fictional Videotex service'}
-        >
-          {!imported && <Service state={state} dispatch={dispatch} shown={shown} labels={labels} />}
-        </Screen>
-        <FunctionKeys
-          shortcuts
-          layout={layout}
-          labels={labels}
-          onKey={(key) => {
-            setImported(null);
-            dispatch({ type: 'key', key });
-          }}
-        />
-      </div>
-
-      <ul className="demo-shortcuts" aria-label="Keyboard shortcuts">
-        <li>
-          <kbd>1</kbd>–<kbd>5</kbd> menu choice
-        </li>
-        {FUNCTION_KEYS.map((key) => (
-          <li key={key}>
-            <kbd>{KEY_NAMES[DEFAULT_SHORTCUTS[key]] ?? DEFAULT_SHORTCUTS[key]}</kbd> {FUNCTION_KEY_LABELS.en[key]}
-          </li>
-        ))}
-      </ul>
-
-      <div className="demo-controls" role="group" aria-label="Demo settings">
-        <button type="button" onClick={() => setPalette((p) => (p === 'color' ? 'monochrome' : 'color'))}>
-          Palette: {palette}
-        </button>
-        <button type="button" onClick={() => setRenderer((r) => (r === 'dom' ? 'canvas' : 'dom'))}>
-          Renderer: {renderer === 'dom' ? 'DOM' : 'canvas'}
-        </button>
-        <button type="button" onClick={() => setLayout((l) => (l === 'faithful' ? 'compact' : 'faithful'))}>
-          Keys: {layout}
-        </button>
-        <button type="button" onClick={() => setLabels((l) => (l === 'en' ? 'fr' : 'en'))}>
-          Key labels: {labels === 'en' ? 'English' : 'original French'}
-        </button>
-        <label>
-          <input type="checkbox" checked={crt} onChange={(e) => setCrt(e.target.checked)} /> CRT effect
-        </label>
-        <label>
-          <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Display at 1,200 baud
-        </label>
-        <label>
-          <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Sound
-        </label>
-        <label>
-          Open a .vdt file:{' '}
-          <input
-            type="file"
-            accept=".vdt"
-            onChange={async (event) => {
-              const input = event.currentTarget;
-              const file = input.files?.[0];
-              if (!file) return;
-              const page = decodeVideotex(new Uint8Array(await file.arrayBuffer()));
-              imports.current += 1;
-              setImported({ id: imports.current, name: file.name, page });
-              input.value = '';
+      <section aria-labelledby="service-heading">
+        <h2 id="service-heading">A fictional Videotex service</h2>
+        <p className="demo-note">
+          Type a number from 1 to 5, or use the keys under the screen, or your keyboard. Every page is drawn as a
+          Minitel would at 1,200 baud.
+        </p>
+        <div className="demo-terminal">
+          <Screen
+            page={imported?.page ?? page}
+            revealKey={revealKey}
+            palette={palette}
+            crt={crt}
+            renderer={renderer}
+            baud={slow ? MINITEL_BAUD : false}
+            onRevealEnd={() => setDisplayed(revealKey)}
+            aria-label={imported ? `Videotex file ${imported.name}` : 'Fictional Videotex service'}
+          >
+            {!imported && <Service state={state} dispatch={dispatch} shown={shown} labels={labels} />}
+          </Screen>
+          <FunctionKeys
+            shortcuts
+            layout={layout}
+            labels={labels}
+            onKey={(key) => {
+              setImported(null);
+              dispatch({ type: 'key', key });
             }}
           />
-        </label>
-        {imported && (
-          <button type="button" onClick={() => setImported(null)}>
-            Back to the service
+        </div>
+
+        <ul className="demo-shortcuts" aria-label="Keyboard shortcuts">
+          <li>
+            <kbd>1</kbd>–<kbd>5</kbd> menu choice
+          </li>
+          {FUNCTION_KEYS.map((key) => (
+            <li key={key}>
+              <kbd>{KEY_NAMES[DEFAULT_SHORTCUTS[key]] ?? DEFAULT_SHORTCUTS[key]}</kbd> {FUNCTION_KEY_LABELS.en[key]}
+            </li>
+          ))}
+        </ul>
+
+        <div className="demo-controls" role="group" aria-label="Demo settings">
+          <button type="button" onClick={() => setPalette((p) => (p === 'color' ? 'monochrome' : 'color'))}>
+            Palette: {palette}
           </button>
-        )}
-        <span className="demo-status" role="status">
-          {slow && displayed === revealKey ? 'Page displayed.' : ''}
-        </span>
-      </div>
+          <button type="button" onClick={() => setRenderer((r) => (r === 'dom' ? 'canvas' : 'dom'))}>
+            Renderer: {renderer === 'dom' ? 'DOM' : 'canvas'}
+          </button>
+          <button type="button" onClick={() => setLayout((l) => (l === 'faithful' ? 'compact' : 'faithful'))}>
+            Keys: {layout}
+          </button>
+          <button type="button" onClick={() => setLabels((l) => (l === 'en' ? 'fr' : 'en'))}>
+            Key labels: {labels === 'en' ? 'English' : 'original French'}
+          </button>
+          <label>
+            <input type="checkbox" checked={crt} onChange={(e) => setCrt(e.target.checked)} /> CRT effect
+          </label>
+          <label>
+            <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Display at 1,200 baud
+          </label>
+          <label>
+            <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Sound
+          </label>
+          <label className="demo-file">
+            Open a .vdt file
+            <input
+              type="file"
+              accept=".vdt"
+              onChange={async (event) => {
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                if (!file) return;
+                const page = decodeVideotex(new Uint8Array(await file.arrayBuffer()));
+                imports.current += 1;
+                setImported({ id: imports.current, name: file.name, page });
+                input.value = '';
+              }}
+            />
+          </label>
+          {imported && (
+            <button type="button" onClick={() => setImported(null)}>
+              Back to the service
+            </button>
+          )}
+          <span className="demo-status" role="status">
+            {slow && displayed === revealKey ? 'Page displayed.' : ''}
+          </span>
+        </div>
+      </section>
 
       <MosaicConverter
         shownUrl={shown?.url ?? null}
@@ -174,6 +224,21 @@ export function App() {
       />
 
       <TwoModes palette={palette} crt={crt} baud={slow ? MINITEL_BAUD : false} sound={sound} />
+
+      <Gallery />
+
+      <GetStarted />
+
+      <footer className="demo-footer">
+        <p>
+          videotex-ui {__VIDEOTEX_UI_VERSION__}. Code under the MIT license, Videotex UI font under the SIL Open Font
+          License 1.1. <a href={REPOSITORY}>Source on GitHub</a>.
+        </p>
+        <p>
+          Minitel is a registered trademark of Orange. videotex-ui is an independent project inspired by the Minitel:
+          it is not affiliated with Orange, nor sponsored or endorsed by it. <a href={LEGAL}>Legal notes</a>.
+        </p>
+      </footer>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 // Records the README GIF and the screenshots from the built demo (npm run record).
-// Needs Google Chrome (or CHROME_PATH) and ffmpeg. Writes to docs/media/.
+// Needs Google Chrome (or CHROME_PATH) and ffmpeg. Writes to docs/media/, and the picture shown when
+// the demo is shared (demo/public/social.png).
 //
 // The GIF is filmed in real time with the Chrome screencast, then cut to 12 frames a second
 // and reduced to one palette by ffmpeg.
@@ -48,6 +49,19 @@ async function revealed(page, selector) {
   await page.waitForFunction((s) => !document.querySelector(`${s} .vtx-screen`)?.classList.contains('vtx-revealing'), {}, selector);
 }
 
+/** 1,200 × 630 picture for link previews: the name, a sentence and the service screen. */
+async function socialPicture(screen) {
+  const card = await browser.newPage();
+  await card.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
+  await card.setContent(`<!doctype html><body style="margin:0;width:1200px;height:630px;display:flex;align-items:center;
+    gap:48px;padding:0 56px;box-sizing:border-box;background:#111214;color:#e8e8e8;font-family:system-ui,sans-serif">
+    <div style="flex:1"><div style="font-size:64px;font-weight:700">videotex-ui</div>
+    <div style="margin-top:16px;font-size:30px;line-height:1.35;color:#a0a3a8">A React UI kit inspired by the French Minitel</div></div>
+    <img src="data:image/png;base64,${Buffer.from(screen).toString('base64')}" style="height:540px;border-radius:12px"></body>`);
+  await card.screenshot({ path: join(root, 'demo/public/social.png') });
+  await card.close();
+}
+
 const server = await serve();
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--hide-scrollbars'] });
@@ -64,6 +78,20 @@ try {
   // Screenshots: the fictional service once drawn, and the converter with its sample picture.
   await revealed(page, '.demo-terminal');
   await (await page.locator('.demo-terminal').waitHandle()).screenshot({ path: join(media, 'service.png') });
+  await socialPicture(await (await page.locator('.demo-terminal .vtx-screen').waitHandle()).screenshot());
+
+  // The messages page, once a message is sent: BigText, TextArea, ProgressBar, Table, KeyHint.
+  await page.keyboard.press('5');
+  await page.keyboard.press('Enter');
+  await revealed(page, '.demo-terminal');
+  await page.keyboard.type('Hello from the web!');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('.demo-terminal [role="status"]')?.textContent === 'Message sent');
+  await page.keyboard.type('A second one');
+  await (await page.locator('.demo-terminal .vtx-screen').waitHandle()).screenshot({ path: join(media, 'messages.png') });
+  // Back to the main menu with the Index hint on the screen (Home would move the cursor of the text area).
+  await page.locator('::-p-aria(Index: menu)').click();
+  await revealed(page, '.demo-terminal');
   await page.locator('button::-p-text(use a sample)').click();
   await page.waitForSelector('.demo-converter-preview .vtx-mosaic');
   await sleep(300);
