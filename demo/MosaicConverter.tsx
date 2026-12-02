@@ -1,10 +1,25 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type RefObject } from 'react';
 import { Mosaic, mosaicToCode, mosaicToPng, type MosaicImage, type PaletteName } from '../src';
 
 export interface Picture {
   readonly url: string;
   readonly name: string;
   readonly dither: boolean;
+}
+
+/** Width of an element, followed as it changes. */
+function useWidth(ref: RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    setWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => entry && setWidth(entry.contentRect.width));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
 }
 
 /** A generated landscape, so the converter can be tried without a file. */
@@ -50,6 +65,12 @@ export function MosaicConverter({ shownUrl, onShow }: { shownUrl: string | null;
   const [image, setImage] = useState<MosaicImage | null>(null);
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState('');
+  // The preview fits the width of the page, up to 2 pixels per dot (1 past 40 cells). Whole pixels per dot
+  // keep the cells sharp; a smaller width than one pixel per dot shrinks it, as Screen does.
+  const previewRef = useRef<HTMLDivElement>(null);
+  const previewWidth = useWidth(previewRef);
+  const fit = previewWidth > 0 ? previewWidth / (cols * 8) : 2;
+  const previewScale = fit >= 1 ? Math.min(cols > 40 ? 1 : 2, Math.floor(fit)) : fit;
 
   // Object URLs are freed when replaced, unless the screen still shows them.
   const current = useRef<string | null>(null);
@@ -162,14 +183,14 @@ export function MosaicConverter({ shownUrl, onShow }: { shownUrl: string | null;
         </label>
       </div>
 
-      <div className="demo-converter-preview">
+      <div className="demo-converter-preview" ref={previewRef}>
         {picture ? (
           <Mosaic
             src={picture.url}
             cols={cols}
             palette={palette}
             dither={dither}
-            scale={cols > 40 ? 1 : 2}
+            scale={previewScale}
             alt={`${picture.name} as a mosaic`}
             onConvert={setImage}
             onError={() => setNotice('This image could not be read.')}
@@ -199,7 +220,7 @@ export function MosaicConverter({ shownUrl, onShow }: { shownUrl: string | null;
           <summary>
             Code ({image.cols} × {image.rows} cells)
           </summary>
-          <pre>
+          <pre tabIndex={0} role="region" aria-label="Code of the mosaic">
             <code>{code}</code>
           </pre>
         </details>

@@ -68,9 +68,10 @@ a:focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 2px; }
   background: #0b0c0e;
 }
 
+/* A long command wraps on a small screen rather than scrolling: it stays readable and copied whole. */
 .demo-command code {
-  overflow-x: auto;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
 }
 
@@ -329,13 +330,12 @@ kbd {
   gap: 8px;
 }
 
-.demo-converter-preview {
-  margin-top: 16px;
-  overflow-x: auto;
-}
+.demo-converter-preview { margin-top: 16px; }
 
 .demo-code { margin-top: 16px; }
 .demo-code summary { cursor: pointer; color: var(--demo-muted); }
+
+.demo-code pre:focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 2px; }
 
 .demo-code pre {
   max-height: 240px;
@@ -403,26 +403,34 @@ kbd {
 
 .demo-start h3 { margin: 24px 0 8px; font-size: 17px; }
 
+/* Code, under a bar with its language and the copy button, which never covers the code. */
 .demo-code-block {
-  position: relative;
   margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--demo-line);
+  border-radius: 6px;
+  background: #0b0c0e;
+}
+
+.demo-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-bottom: 1px solid var(--demo-line);
+  color: var(--demo-muted);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .demo-code-block pre {
   margin: 0;
   overflow-x: auto;
   padding: 12px 16px;
-  border: 1px solid var(--demo-line);
-  border-radius: 6px;
-  background: #0b0c0e;
   font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace;
 }
 
-.demo-code-block .demo-copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
+.demo-code-block pre:focus-visible { outline: 2px solid var(--demo-accent); outline-offset: -2px; }
 
 .demo-links { margin: 0; padding-left: 20px; }
 .demo-links li { margin: 4px 0; }
