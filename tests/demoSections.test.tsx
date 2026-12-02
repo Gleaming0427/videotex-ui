@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Gallery } from '../demo/Gallery';
 import { GetStarted } from '../demo/GetStarted';
-import { GitHubStars } from '../demo/GitHubStars';
+import { GitHubStars, STARS_MAX_AGE } from '../demo/GitHubStars';
 import { INSTALL, REPOSITORY, REPOSITORY_API } from '../demo/links';
 
 afterEach(cleanup);
@@ -68,7 +68,7 @@ describe('demo: link to the repository with its stars', () => {
     localStorage.clear();
   });
 
-  it('shows the number of stars GitHub gives, and keeps it for an hour', async () => {
+  it('shows the number of stars GitHub gives, and keeps it for 5 minutes', async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify({ stargazers_count: 1234 }), { status: 200 }));
     vi.stubGlobal('fetch', fetch);
     const { findByRole, unmount } = render(<GitHubStars />);
@@ -76,10 +76,26 @@ describe('demo: link to the repository with its stars', () => {
     expect(link.getAttribute('href')).toBe(REPOSITORY);
     expect(fetch).toHaveBeenCalledWith(REPOSITORY_API, expect.anything());
     unmount();
-    // Again within the hour: from the cache, without asking GitHub.
+    // Again within 5 minutes: from the cache, without asking GitHub.
     const again = render(<GitHubStars />);
     expect(again.getByRole('link', { name: 'Star on GitHub 1.2K stars' })).toBeTruthy();
     expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('asks again every 5 minutes while the page is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    let count = 13;
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ stargazers_count: count }), { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const { findByRole } = render(<GitHubStars />);
+    await findByRole('link', { name: 'Star on GitHub 13 stars' });
+    count = 14;
+    act(() => vi.advanceTimersByTime(STARS_MAX_AGE - 60_000));
+    expect(fetch).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(await findByRole('link', { name: 'Star on GitHub 14 stars' })).toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 
   it('stays a plain link when GitHub does not answer', async () => {
