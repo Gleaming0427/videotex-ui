@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Gallery } from '../demo/Gallery';
 import { GetStarted } from '../demo/GetStarted';
-import { INSTALL, REPOSITORY } from '../demo/links';
+import { GitHubStars } from '../demo/GitHubStars';
+import { INSTALL, REPOSITORY, REPOSITORY_API } from '../demo/links';
 
 afterEach(cleanup);
 
@@ -58,5 +59,37 @@ describe('demo: get started', () => {
   it('shows an example that imports from the package', () => {
     const { container } = render(<GetStarted />);
     expect(container.querySelector('pre')!.textContent).toContain("from 'videotex-ui'");
+  });
+});
+
+describe('demo: link to the repository with its stars', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('shows the number of stars GitHub gives, and keeps it for an hour', async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ stargazers_count: 1234 }), { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const { findByRole, unmount } = render(<GitHubStars />);
+    const link = await findByRole('link', { name: 'Star on GitHub 1.2K stars' });
+    expect(link.getAttribute('href')).toBe(REPOSITORY);
+    expect(fetch).toHaveBeenCalledWith(REPOSITORY_API, expect.anything());
+    unmount();
+    // Again within the hour: from the cache, without asking GitHub.
+    const again = render(<GitHubStars />);
+    expect(again.getByRole('link', { name: 'Star on GitHub 1.2K stars' })).toBeTruthy();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('stays a plain link when GitHub does not answer', async () => {
+    const fetch = vi.fn(async () => new Response('{"message":"API rate limit exceeded"}', { status: 403 }));
+    vi.stubGlobal('fetch', fetch);
+    const { getByRole } = render(<GitHubStars />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(getByRole('link', { name: 'Star on GitHub' }).getAttribute('href')).toBe(REPOSITORY);
   });
 });

@@ -15,6 +15,7 @@ import { Camera } from './Camera';
 import { Gallery } from './Gallery';
 import { GetStarted } from './GetStarted';
 import { CopyButton } from './CopyButton';
+import { GitHubStars } from './GitHubStars';
 import { CHANGELOG, DOCS, INSTALL, LEGAL, NPM, REPOSITORY, SERVICE_EXAMPLE } from './links';
 import { MosaicConverter, type Picture } from './MosaicConverter';
 import { buildPage, INITIAL_STATE, reduce, type DemoAction } from './pages';
@@ -100,9 +101,12 @@ export function App() {
           colors, function keys, and 14 accessible components. The same components also make services for a real
           Minitel, on a server.
         </p>
-        <div className="demo-command">
-          <code>{INSTALL}</code>
-          <CopyButton text={INSTALL} what="the install command" />
+        <div className="demo-actions">
+          <div className="demo-command">
+            <code>{INSTALL}</code>
+            <CopyButton text={INSTALL} what="the install command" />
+          </div>
+          <GitHubStars />
         </div>
         <nav aria-label="Project">
           <ul className="demo-nav">
