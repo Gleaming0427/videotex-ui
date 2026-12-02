@@ -2,7 +2,7 @@
 
 Notable changes for each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version may change the API.
 
-## Unreleased
+## 0.2.1 (2026-12-02)
 
 ### Added
 
@@ -17,21 +17,15 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 - `VideotexInputDecoder`: reads what a Minitel sends: characters (an accent and its letter as one), function keys, its identification, its cursor position, and other codes as they are.
 - `encodeVideotexCells(page, row, from, to)`: rewrites some cells of a row in place, without clearing the screen.
 - `useCameraMosaic(options)`: the camera of the device in mosaic characters, about 10 pictures a second; the video stays in the browser. The demo has a camera section.
-- In the repository, not in the package: `examples/service`, a Minitel service over WebSocket to run with `npm start`.
+- In the repository, not in the package: `examples/service`, a Minitel service over WebSocket to run with `npm start`; and `examples/vite`, a small service made with videotex-ui, to open on StackBlitz or run with `npm run dev`.
 
 ### Changed
 
 - `pageToPlainText` leaves out the cells a double-size character covers, so a word in double width reads as one word ("HELLO", was "H E L L O"). `Screen` gives this text to screen readers.
 
-## 0.2.1 (2026-12-01)
-
 ### Fixed
 
 - `TextArea` used on its own: a row of dots no longer shows above the first line.
-
-### Added
-
-- In the repository, not in the package: `examples/vite`, a small service made with videotex-ui, to open on StackBlitz or run with `npm run dev`.
 
 ## 0.2.0 (2026-12-01)
 
