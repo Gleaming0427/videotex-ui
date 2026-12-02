@@ -38,7 +38,7 @@ describe('Screen layer', () => {
         </Title>
       </Screen>,
     );
-    const ms = (element: Element | undefined) => parseFloat((element as HTMLElement).style.animationDelay);
+    const ms = (element: Element | undefined) => Number((element as HTMLElement).dataset.vtxAt);
     const title = [...container.querySelectorAll('[data-vtx-timed] > .vtx-cell')];
     const grid = [...container.querySelectorAll('.vtx-grid > .vtx-cell')];
     expect(title.map(ms).map(Math.round)).toEqual([8, 17]);
@@ -55,7 +55,7 @@ describe('Screen layer', () => {
     const { container } = onScreen(<Title row={3} col={2}>AB</Title>);
     const cells = [...container.querySelectorAll<HTMLElement>('[data-vtx-timed] > .vtx-cell')];
     expect(cells.length).toBeGreaterThan(0);
-    expect(cells.every((cell) => cell.style.animationDelay === '')).toBe(true);
+    expect(cells.every((cell) => !cell.hasAttribute('data-vtx-at'))).toBe(true);
   });
 
   it('places children on the grid, outside the hidden cell grid', () => {

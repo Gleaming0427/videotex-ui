@@ -172,6 +172,47 @@ function useCursorCell(canvasRef: RefObject<HTMLCanvasElement | null>, page: Pag
   }, [canvasRef, page, palette, row, col]);
 }
 
+/** requestAnimationFrame, or a timer where there is none. */
+const nextFrame = (callback: () => void): (() => void) => {
+  if (typeof requestAnimationFrame === 'function') {
+    const id = requestAnimationFrame(callback);
+    return () => cancelAnimationFrame(id);
+  }
+  const id = setTimeout(callback, 16);
+  return () => clearTimeout(id);
+};
+
+/**
+ * Shows the timed cells of the DOM grid and of the components (`data-vtx-at`, in ms) as their time comes,
+ * by marking them `data-vtx-shown`, from one animation frame loop for the whole screen. A CSS animation
+ * per cell made the browser go through about a thousand animations at every frame.
+ */
+function useDomReveal(
+  rootRef: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  schedule: RevealSchedule | null,
+  startRef: RefObject<{ readonly at: number }>,
+): void {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!enabled || !schedule || !root || prefersReducedMotion()) return;
+    // Set by the effect that ends the display, which runs first.
+    const start = startRef.current.at;
+    const cells = [...root.querySelectorAll<HTMLElement>('[data-vtx-at]:not([data-vtx-shown])')]
+      .map((element) => ({ element, at: Number(element.dataset.vtxAt) }))
+      .sort((a, b) => a.at - b.at);
+    let next = 0;
+    let cancel = () => {};
+    const step = () => {
+      const elapsed = Date.now() - start;
+      while (next < cells.length && cells[next]!.at <= elapsed) cells[next++]!.element.setAttribute('data-vtx-shown', '');
+      if (next < cells.length) cancel = nextFrame(step);
+    };
+    step();
+    return () => cancel();
+  }, [rootRef, enabled, schedule, startRef]);
+}
+
 function useAutoScale(ref: RefObject<HTMLElement | null>, enabled: boolean, dotsWide: number): number {
   const [scale, setScale] = useState(2);
   useIsomorphicLayoutEffect(() => {
@@ -271,6 +312,7 @@ export function Screen({
   }, [token, revealing, duration]);
 
   const onCanvas = renderer === 'canvas';
+  useDomReveal(rootRef, !onCanvas, schedule, startRef);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shownCursor = cursor && cursor.row >= 0 && cursor.row < ROWS && cursor.col >= 0 && cursor.col < COLS ? cursor : null;
   const cursorRow = shownCursor?.row ?? null;
@@ -322,7 +364,7 @@ export function Screen({
         {onCanvas ? (
           <canvas ref={canvasRef} className="vtx-canvas" width={SCREEN_WIDTH} height={SCREEN_HEIGHT} aria-hidden="true" />
         ) : (
-          // A new token remounts the grid, which restarts the reveal animations.
+          // A new token remounts the grid: its cells start hidden again.
           <div className="vtx-grid" key={token ?? 'static'} aria-hidden="true">
             {cells}
           </div>

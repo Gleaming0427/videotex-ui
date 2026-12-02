@@ -15,7 +15,7 @@ import { Camera } from './Camera';
 import { Gallery } from './Gallery';
 import { GetStarted } from './GetStarted';
 import { CopyButton } from './CopyButton';
-import { CHANGELOG, DOCS, INSTALL, LEGAL, NPM, REPOSITORY } from './links';
+import { CHANGELOG, DOCS, INSTALL, LEGAL, NPM, REPOSITORY, SERVICE_EXAMPLE } from './links';
 import { MosaicConverter, type Picture } from './MosaicConverter';
 import { buildPage, INITIAL_STATE, reduce, type DemoAction } from './pages';
 import { Service } from './Service';
@@ -97,7 +97,8 @@ export function App() {
         <h1>videotex-ui</h1>
         <p className="demo-tagline">
           A React UI kit inspired by the French Minitel: a 40 × 25 screen drawn at 1,200 baud, mosaic graphics, 8
-          colors, function keys, and 14 accessible components.
+          colors, function keys, and 14 accessible components. The same components also make services for a real
+          Minitel, on a server.
         </p>
         <div className="demo-command">
           <code>{INSTALL}</code>
@@ -268,7 +269,8 @@ export function App() {
         </form>
         <p className="demo-note">
           Shows a real service with <code>useVideotexSocket</code>: the function keys and what you type go to it. A page
-          served over https can only open wss:// addresses.
+          served over https can only open wss:// addresses. To try <a href={SERVICE_EXAMPLE}>the example service</a>, run it
+          and this demo on your computer (<code>npm run dev</code>), then connect to <code>ws://localhost:8080</code>.
         </p>
       </section>
 

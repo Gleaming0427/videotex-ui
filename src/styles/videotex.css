@@ -156,13 +156,21 @@
 .vtx-no-blink .vtx-cursor { animation: none; }
 .vtx-revealing .vtx-cursor { visibility: hidden; }
 
-/* Progressive display: each cell of the page shows up after its own animation-delay (set by Screen).
-   Only the page grid: components on the layer stay hidden until the display ends. */
-.vtx-revealing .vtx-grid > .vtx-cell { animation: vtx-reveal 1ms linear both; }
+/* Progressive display: a cell with a time (data-vtx-at, in ms) stays hidden until Screen marks it shown,
+   from one animation frame loop. Components on the layer stay hidden until the display ends, except
+   their timed cells. Without motion, or without scripts, the page shows at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .vtx-revealing .vtx-grid > .vtx-cell[data-vtx-at]:not([data-vtx-shown]),
+  .vtx-revealing .vtx-layer [data-vtx-timed] > .vtx-cell[data-vtx-at]:not([data-vtx-shown]) {
+    visibility: hidden;
+  }
+}
 
-@keyframes vtx-reveal {
-  from { visibility: hidden; }
-  to { visibility: visible; }
+@media (scripting: none) {
+  .vtx-revealing .vtx-grid > .vtx-cell[data-vtx-at]:not([data-vtx-shown]),
+  .vtx-revealing .vtx-layer [data-vtx-timed] > .vtx-cell[data-vtx-at]:not([data-vtx-shown]) {
+    visibility: visible;
+  }
 }
 
 /* CRT effect */
@@ -206,7 +214,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vtx-screen .vtx-cell,
   .vtx-screen .vtx-blink,
   .vtx-screen .vtx-cursor,
   .vtx-crt .vtx-display::before {
@@ -229,11 +236,10 @@
 .vtx-layer > * { pointer-events: auto; }
 
 /* During a progressive display, the components are not usable yet. Their cells (CellGrid with an origin)
-   show in turn, sent with the page; anything else stays hidden until the end. */
+   show in turn, sent with the page (see "Progressive display"); anything else stays hidden until the end. */
 .vtx-revealing .vtx-layer { visibility: hidden; }
 .vtx-revealing .vtx-layer * { pointer-events: none; }
 .vtx-revealing .vtx-layer [data-vtx-timed] { visibility: visible; }
-.vtx-revealing .vtx-layer [data-vtx-timed] > .vtx-cell { animation: vtx-reveal 1ms linear both; }
 
 /* A full-screen subgrid: its children keep screen coordinates (Menu, Frame). */
 .vtx-layer .vtx-sublayer {
