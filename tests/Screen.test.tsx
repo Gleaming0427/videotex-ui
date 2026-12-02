@@ -94,11 +94,33 @@ describe('Screen', () => {
     const onRevealEnd = vi.fn();
     const { container } = render(<Screen page={page} baud={1200} onRevealEnd={onRevealEnd} />);
     expect(container.querySelector('.vtx-screen')!.className).toContain('vtx-revealing');
-    const delays = [...container.querySelectorAll<HTMLElement>('.vtx-cell')].map((c) => parseFloat(c.style.animationDelay));
+    const delays = [...container.querySelectorAll<HTMLElement>('.vtx-cell')].map((c) => Number(c.dataset.vtxAt ?? NaN));
     expect(Math.max(...delays)).toBeGreaterThan(0);
     act(() => vi.advanceTimersByTime(Math.max(...delays) + 1));
     expect(onRevealEnd).toHaveBeenCalledOnce();
     expect(container.querySelector('.vtx-screen')!.className).not.toContain('vtx-revealing');
+    vi.useRealTimers();
+  });
+
+  it('shows each cell when its time comes, from one frame loop', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+    // At 1200 baud a character takes 8.33 ms: 30 characters last about a quarter of a second.
+    const line = new PageBuilder().moveTo(5, 0).print('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123').build();
+    const { container } = render(<Screen page={line} baud={1200} />);
+    const cells = [...container.querySelectorAll<HTMLElement>('.vtx-grid > .vtx-cell')].slice(5 * 40, 5 * 40 + 30);
+    const at = cells.map((cell) => Number(cell.dataset.vtxAt));
+    expect(at.every((ms, i) => i === 0 || ms > at[i - 1]!)).toBe(true);
+    expect(cells.some((cell) => cell.hasAttribute('data-vtx-shown'))).toBe(false);
+    act(() => vi.advanceTimersByTime(120));
+    // Shown at the frame after its time, never before.
+    const shown = cells.map((cell) => cell.hasAttribute('data-vtx-shown'));
+    expect(shown.every((on, i) => (on ? at[i]! <= 120 : at[i]! > 120 - 17))).toBe(true);
+    expect(shown.filter(Boolean).length).toBeGreaterThan(5);
+    expect(shown.filter(Boolean).length).toBeLessThan(30);
+    expect(container.querySelector('.vtx-screen')!.className).toContain('vtx-revealing');
+    act(() => vi.advanceTimersByTime(1000));
+    expect(container.querySelector('.vtx-screen')!.className).not.toContain('vtx-revealing');
+    expect(cells.every((cell) => !cell.hasAttribute('data-vtx-at'))).toBe(true);
     vi.useRealTimers();
   });
 

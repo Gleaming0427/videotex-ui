@@ -9,9 +9,12 @@ import type { PaletteName } from '../core/palette';
 import { cx } from './cx';
 import { mosaicStyle } from './mosaicStyle';
 
+/**
+ * One cell. `delay`: during a progressive display, when it shows, in ms from the start (`data-vtx-at`); Screen
+ * marks it `data-vtx-shown` at that time.
+ */
 export const CellView = memo(function CellView({ cell, delay }: { cell: Cell; delay?: number | undefined }) {
   const { fg, bg } = displayedColors(cell);
-  const style = delay === undefined ? undefined : { animationDelay: `${delay}ms` };
   const anchor = !cell.covered && cell.size !== 'normal';
   let glyph: ReactElement | null = null;
 
@@ -33,7 +36,7 @@ export const CellView = memo(function CellView({ cell, delay }: { cell: Cell; de
   }
 
   return (
-    <span className={cx('vtx-cell', `vtx-bg-${bg}`, anchor && 'vtx-anchor')} style={style}>
+    <span className={cx('vtx-cell', `vtx-bg-${bg}`, anchor && 'vtx-anchor')} data-vtx-at={delay === undefined ? undefined : Math.round(delay)}>
       {glyph}
     </span>
   );
