@@ -14,6 +14,6 @@ npm start
 
 Then connect a Minitel emulator to `ws://localhost:8080` (another port: `PORT=9000 npm start`). The videotex-ui demo has one under its screen: run it from your computer with `npm run dev` at the root of the repository, and enter the address. In our test with Chromium, a page from another site, such as the demo on GitHub Pages, could not open `ws://localhost`.
 
-`videotex-ui/server` comes with the first version of videotex-ui after 0.2.0. Before it is on npm, install it from this repository: `npm run build` and `npm pack` at the root, then `npm install ../../videotex-ui-<version>.tgz` here.
+`videotex-ui/server` comes with videotex-ui 0.2.1 and later.
 
 The pages are in [pages.tsx](pages.tsx), the connection and the keys in [server.tsx](server.tsx).

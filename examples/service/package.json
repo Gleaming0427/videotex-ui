@@ -8,7 +8,7 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "videotex-ui": ">=0.2.1 <1",
+    "videotex-ui": "^0.2.1",
     "ws": "^8.23.1"
   },
   "devDependencies": {
