@@ -13,6 +13,11 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 - `VideotexDecoder`: draws a stream that arrives in parts; a sequence cut between two parts waits for the rest. It gives the cursor, the count of BEL codes, and the answers to send (`takeReplies`).
 - `keyboardBytes(text)` and `functionKeyBytes(key)`: the bytes a Minitel keyboard sends (STUM 1B, part 2, ch. 3, §5.1 and §6).
 - `videotex-ui/element`: `<videotex-screen>`, a custom element without React, for any framework or plain HTML. It draws a page, a .vdt file or a stream on a canvas, progressively and with blinking, and keeps the text for screen readers.
+- `videotex-ui/server`: Minitel services written with the React components. `VideotexSession` sends a page drawn from a React tree with one `Screen` (or a `Page`), echoes what is typed in its `InputField` and `TextArea` zones, and handles Correction, Annulation, \*Annulation, Suite, Retour and Répétition as the STUM 1B recommends to services; the other keys come out as events with the values typed. Each echo is checked against what a Minitel 1B would show. `update` sends only the cells that change, for a message or a clock. `renderToPage` and `renderToVideotex` draw a tree without a session.
+- `VideotexInputDecoder`: reads what a Minitel sends: characters (an accent and its letter as one), function keys, its identification, its cursor position, and other codes as they are.
+- `encodeVideotexCells(page, row, from, to)`: rewrites some cells of a row in place, without clearing the screen.
+- `useCameraMosaic(options)`: the camera of the device in mosaic characters, about 10 pictures a second; the video stays in the browser. The demo has a camera section.
+- In the repository, not in the package: `examples/service`, a Minitel service over WebSocket to run with `npm start`.
 
 ### Changed
 

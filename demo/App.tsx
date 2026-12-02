@@ -11,6 +11,7 @@ import {
   type Page,
   type PaletteName,
 } from '../src';
+import { Camera } from './Camera';
 import { Gallery } from './Gallery';
 import { GetStarted } from './GetStarted';
 import { CopyButton } from './CopyButton';
@@ -125,6 +126,9 @@ export function App() {
             </li>
             <li>
               <a href="#converter-heading">Mosaic converter</a>
+            </li>
+            <li>
+              <a href="#camera-heading">Camera</a>
             </li>
             <li>
               <a href="#modes-heading">Two modes</a>
@@ -276,6 +280,8 @@ export function App() {
           document.querySelector('.demo-terminal')?.scrollIntoView();
         }}
       />
+
+      <Camera palette={palette} crt={crt} />
 
       <TwoModes palette={palette} crt={crt} baud={slow ? MINITEL_BAUD : false} sound={sound} />
 

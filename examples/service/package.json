@@ -1,0 +1,19 @@
+{
+  "name": "videotex-ui-service-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx server.tsx"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "videotex-ui": ">=0.2.1 <1",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15"
+  }
+}

@@ -3,6 +3,8 @@
 // Cell rendering shared by Screen and by the components placed on it.
 import { createContext, memo, useContext, useEffect, useId, useLayoutEffect, type CSSProperties, type ReactElement } from 'react';
 import { displayedColors, type Cell } from '../core/cell';
+import { COLS } from '../core/grid';
+import type { Page } from '../core/page';
 import type { PaletteName } from '../core/palette';
 import { cx } from './cx';
 import { mosaicStyle } from './mosaicStyle';
@@ -51,6 +53,53 @@ export interface ScreenLayer {
   readonly cells: readonly (readonly (Cell | null)[])[];
 }
 
+/** The page with the cells of the components over it, in order: what the line sends. */
+export function composeLayers(page: Page, layers: Iterable<ScreenLayer>): Page {
+  const list = [...layers];
+  if (list.length === 0) return page;
+  const rows = page.cells.map((row) => row.slice());
+  for (const { top, left, cells } of list) {
+    cells.forEach((line, r) => {
+      const row = rows[top + r];
+      line.forEach((cell, c) => {
+        if (cell && row && left + c >= 0 && left + c < COLS) row[left + c] = cell;
+      });
+    });
+  }
+  return { cells: rows };
+}
+
+/**
+ * An input zone on a screen, as `renderToPage` (videotex-ui/server) gathers it from `InputField` and `TextArea`
+ * for `VideotexSession`. Characters fill it line by line, `width` per line.
+ */
+export interface VideotexField {
+  /** The input's `name`, else its label. */
+  readonly name: string;
+  readonly top: number;
+  readonly left: number;
+  /** Characters per line, and lines. */
+  readonly width: number;
+  readonly rows: number;
+  readonly value: string;
+  /** Takes digits only. */
+  readonly digits: boolean;
+  /** The cells of the field showing this value, without its cursor. */
+  draw(value: string): ScreenLayer;
+}
+
+/**
+ * Used by `renderToPage` (videotex-ui/server): effects do not run in a static render, so a Screen and its
+ * components hand over what they draw while rendering. Nothing else provides it.
+ */
+export interface ScreenCollector {
+  page(page: Page): void;
+  layer(id: string, layer: ScreenLayer): void;
+  field(field: VideotexField): void;
+}
+
+export const CollectorContext = createContext<ScreenCollector | null>(null);
+
 /**
  * A block of cells drawn like the screen. `null` cells stay transparent. Hidden from assistive technologies.
  * On a screen, give `origin` (the screen row and column of the first cell): the cells then count in the
@@ -73,6 +122,8 @@ export function CellGrid({
   const id = useId();
   const top = origin?.top ?? 0;
   const left = origin?.left ?? 0;
+  const collector = useContext(CollectorContext);
+  if (collector && origin && screen) collector.layer(id, { top, left, cells });
   // Kept apart: updates are compared by value and change nothing when the cells are the same,
   // while removing and adding again at each render would never settle.
   useIsomorphicLayoutEffect(() => {

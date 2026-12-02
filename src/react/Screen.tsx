@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -18,7 +19,7 @@ import { pageToPlainText, type Page } from '../core/page';
 import type { PaletteName } from '../core/palette';
 import { hasBlinking, renderPage } from '../core/render';
 import { revealSchedule, type RevealSchedule } from '../core/reveal';
-import { CellView, ScreenContext, type ScreenLayer } from './cells';
+import { CellView, CollectorContext, composeLayers, ScreenContext, type ScreenLayer } from './cells';
 import { cx } from './cx';
 import { drawPage } from './pageCanvas';
 
@@ -102,21 +103,6 @@ function sameLayer(a: ScreenLayer, b: ScreenLayer): boolean {
     a.cells.length === b.cells.length &&
     a.cells.every((row, r) => row.length === b.cells[r]!.length && row.every((cell, c) => sameCell(cell, b.cells[r]![c] ?? null)))
   );
-}
-
-/** The page with the cells of the components over it: what the line sends. */
-function withLayers(page: Page, layers: ReadonlyMap<string, ScreenLayer>): Page {
-  if (layers.size === 0) return page;
-  const rows = page.cells.map((row) => row.slice());
-  for (const { top, left, cells } of layers.values()) {
-    cells.forEach((line, r) => {
-      const row = rows[top + r];
-      line.forEach((cell, c) => {
-        if (cell && row && left + c >= 0 && left + c < COLS) row[left + c] = cell;
-      });
-    });
-  }
-  return { cells: rows };
 }
 
 /** Draws the page in the canvas: progressively while `schedule` is set, then with blinking and the cursor. */
@@ -231,6 +217,8 @@ export function Screen({
   ...rest
 }: ScreenProps) {
   const rootRef = useRef<HTMLElement>(null);
+  // In renderToPage (videotex-ui/server), the page is gathered while rendering.
+  useContext(CollectorContext)?.page(page);
   const border = crt ? CRT_BORDER : 0;
   const autoScale = useAutoScale(rootRef, scale === 'auto', SCREEN_WIDTH + 2 * border);
   const dot = scale === 'auto' ? autoScale : scale;
@@ -253,7 +241,7 @@ export function Screen({
     });
   }, []);
   const schedule = useMemo(
-    () => (revealing && baud ? revealSchedule(withLayers(page, layers), baud) : null),
+    () => (revealing && baud ? revealSchedule(composeLayers(page, layers.values()), baud) : null),
     [page, layers, baud, revealing],
   );
   const delayAt = useCallback(

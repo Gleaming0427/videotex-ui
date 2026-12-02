@@ -45,6 +45,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -63,6 +68,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -144,6 +154,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -162,6 +177,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -253,6 +273,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -271,6 +296,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -362,6 +392,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -380,6 +415,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -471,6 +511,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -489,6 +534,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -580,6 +630,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -598,6 +653,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -689,6 +749,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -707,6 +772,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -803,6 +873,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -821,6 +896,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -912,6 +992,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -930,6 +1015,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -1021,6 +1111,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -1039,6 +1134,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -1130,6 +1230,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -1148,6 +1253,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -1239,6 +1349,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -1257,6 +1372,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -1348,6 +1468,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -1366,6 +1491,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -1457,6 +1587,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -1475,6 +1610,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
@@ -1641,6 +1781,11 @@
           "target": "@components/videotex/core/cell.ts"
         },
         {
+          "path": "src/core/charsets.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/charsets.ts"
+        },
+        {
           "path": "src/core/font.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/font.ts"
@@ -1659,6 +1804,11 @@
           "path": "src/core/index.ts",
           "type": "registry:lib",
           "target": "@components/videotex/core/index.ts"
+        },
+        {
+          "path": "src/core/input.ts",
+          "type": "registry:lib",
+          "target": "@components/videotex/core/input.ts"
         },
         {
           "path": "src/core/keys.ts",
