@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BigText, Divider, FunctionKeys, InputField, KeyHint, Menu, ProgressBar, Screen, StatusRow, Title } from 'videotex-ui';
-import { clear, forge, moveCell, newRun, ORDERS, tick, toggle } from './game.js';
+import { BigText, COLOR_RGB, Divider, FunctionKeys, InputField, KeyHint, Menu, ProgressBar, Screen, StatusRow, Title, toColor } from 'videotex-ui';
+import { clear, currentCell, forge, moveCell, newRun, ORDERS, tick, toggle } from './game.js';
 import { endPage, forgePage, RULES_PAGES, rulesPage, titlePage } from './pages.js';
 
 const MENU = ['Timed forge', 'Practice', 'How to play'];
@@ -12,6 +12,12 @@ const STEP = 0.25;
  * here hold one digit, so those keys act as Index, Repeat and Guide there too.
  */
 const FIELD_SHORTCUTS = { Home: 'index', End: 'repeat', '?': 'guide' };
+
+/**
+ * On a touch screen, the forge does not focus its field: the phone keyboard stays closed, and the block
+ * buttons under the screen stay in view.
+ */
+const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 const hidden = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' };
 
@@ -26,6 +32,54 @@ function describe(run) {
     }),
   );
   return `Order ${run.index + 1} of ${ORDERS}, ${w * h} cell${w * h > 1 ? 's' : ''} wide ${w} and high ${h}. ${cells.join(' ')}`;
+}
+
+const PLACES = ['top left', 'top right', 'middle left', 'middle right', 'bottom left', 'bottom right'];
+
+/**
+ * Blocks 1 to 6 of the cell being worked on, as buttons under the screen, for a finger or a mouse. They
+ * sit as the blocks do in a cell, and a lit block shows in the ink of the cell.
+ */
+function BlockPad({ run, onToggle }) {
+  const { mask, ink } = currentCell(run);
+  return (
+    <div
+      role="group"
+      aria-label={`Blocks of cell ${run.cell + 1}`}
+      style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 72px)', gap: 10 }}
+    >
+      {PLACES.map((place, bit) => {
+        const lit = ((mask >> bit) & 1) === 1;
+        return (
+          <button
+            key={place}
+            type="button"
+            aria-label={`Block ${bit + 1}, ${place}`}
+            aria-pressed={lit}
+            // The focus stays in the field, so the digit keys still work after a click.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onToggle(bit + 1)}
+            style={{
+              minHeight: 48,
+              border: '1px solid #111214',
+              borderRadius: 6,
+              background: lit ? COLOR_RGB[toColor(ink)] : 'linear-gradient(#3a3b40, #2e2f33)',
+              boxShadow: '0 3px 0 #111214',
+              color: lit ? '#000' : '#ece8dc',
+              font: '600 18px/1 system-ui, -apple-system, "Segoe UI", sans-serif',
+              cursor: 'pointer',
+              // Quick taps toggle blocks instead of zooming in, and the button shows its own color, not
+              // the browser's tap highlight.
+              touchAction: 'manipulation',
+              WebkitTapHighlightColor: 'transparent',
+            }}
+          >
+            {bit + 1}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 const clock = (seconds) => {
@@ -232,7 +286,7 @@ export function App() {
               onChange={typeBlock}
               // Backspace clears the cell, like Correction; Home, End and ? act as Index, Repeat and Guide.
               onKeyDown={fieldKeys}
-              autoFocus
+              autoFocus={!touch}
             />
             <KeyHint name="send" row={23} col={1} onPress={() => onKey('send')}>
               forge
@@ -269,7 +323,11 @@ export function App() {
         )}
         <Divider row={22} />
       </Screen>
-      <FunctionKeys shortcuts onKey={onKey} style={{ margin: '16px auto 0' }} />
+      {/* The block buttons and the function keys, centered under the screen. */}
+      <div style={{ display: 'grid', justifyItems: 'center', gap: 16, marginTop: 16 }}>
+        {screen === 'forge' && <BlockPad run={run} onToggle={(block) => setRun((r) => toggle(r, block))} />}
+        <FunctionKeys shortcuts onKey={onKey} />
+      </div>
       <p style={hidden} aria-live="polite">
         {screen === 'forge' ? describe(run) : ''}
       </p>
