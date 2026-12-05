@@ -12,9 +12,9 @@ A React UI kit inspired by the French Minitel and Videotex: a 40 × 25 screen dr
 
 **[Edit an example on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/vite)**: a small service with a menu, tables and function keys ([examples/vite](examples/vite)), in your browser, with nothing to install.
 
-**[Play Pylon Duel on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/pylon-duel)**: a game against the computer, with sealed bids to power seven pylons, played with the function keys ([examples/pylon-duel](examples/pylon-duel)).
+**[Play Pylon Duel](https://gleaming0427.github.io/videotex-ui/play/pylon-duel/)**: a game against the computer, with sealed bids to power seven pylons, played with the function keys ([examples/pylon-duel](examples/pylon-duel), also [on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/pylon-duel)).
 
-**[Play Blockwright on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/blockwright)**: a game where you forge mosaic characters to order, block by block, against the clock ([examples/blockwright](examples/blockwright)).
+**[Play Blockwright](https://gleaming0427.github.io/videotex-ui/play/blockwright/)**: a game where you forge mosaic characters to order, block by block, against the clock ([examples/blockwright](examples/blockwright), also [on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/blockwright)).
 
 ## Features
 

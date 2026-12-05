@@ -13,6 +13,7 @@ import {
 } from '../src';
 import { Camera } from './Camera';
 import { Gallery } from './Gallery';
+import { Games } from './Games';
 import { GetStarted } from './GetStarted';
 import { CopyButton } from './CopyButton';
 import { GitHubStars } from './GitHubStars';
@@ -137,6 +138,9 @@ export function App() {
             </li>
             <li>
               <a href="#modes-heading">Two modes</a>
+            </li>
+            <li>
+              <a href="#games-heading">Games</a>
             </li>
             <li>
               <a href="#gallery-heading">Components</a>
@@ -290,6 +294,8 @@ export function App() {
       <Camera palette={palette} crt={crt} />
 
       <TwoModes palette={palette} crt={crt} baud={slow ? MINITEL_BAUD : false} sound={sound} />
+
+      <Games />
 
       <Gallery />
 

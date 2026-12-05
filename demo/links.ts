@@ -18,4 +18,7 @@ export const INSTALL = 'npm install videotex-ui';
 export const SERVICE_EXAMPLE = `${REPOSITORY}/tree/main/examples/service`;
 /** The example project of examples/vite, opened from GitHub. */
 export const STACKBLITZ = 'https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/vite';
+/** A folder of examples/ on GitHub, and opened on StackBlitz. */
+export const exampleSource = (name: string) => `${REPOSITORY}/tree/main/examples/${name}`;
+export const exampleStackBlitz = (name: string) => `https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/${name}`;
 export const SHADCN = 'npx shadcn@latest add https://cdn.jsdelivr.net/npm/videotex-ui/r/videotex-ui.json';

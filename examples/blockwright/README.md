@@ -2,7 +2,7 @@
 
 A game made with [videotex-ui](https://github.com/Gleaming0427/videotex-ui), React and Vite. The workshop sends orders for small pieces made of mosaic characters, and you forge them block by block, against the clock.
 
-[Play it on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/blockwright), or run it on your computer:
+[Play it on the demo site](https://gleaming0427.github.io/videotex-ui/play/blockwright/), [open it on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/blockwright), or run it on your computer:
 
 ```bash
 npm install
