@@ -2,7 +2,10 @@
 // The sections of the demo page: every component on its own, and how to get started.
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Gallery } from '../demo/Gallery';
+import { Games, GAMES } from '../demo/Games';
 import { GetStarted } from '../demo/GetStarted';
 import { GitHubStars, STARS_MAX_AGE } from '../demo/GitHubStars';
 import { INSTALL, REPOSITORY, REPOSITORY_API } from '../demo/links';
@@ -107,5 +110,30 @@ describe('demo: link to the repository with its stars', () => {
     });
     expect(fetch).toHaveBeenCalledOnce();
     expect(getByRole('link', { name: 'Star on GitHub' }).getAttribute('href')).toBe(REPOSITORY);
+  });
+});
+
+describe('demo: games', () => {
+  it('links each game to its page on the site, its source and StackBlitz', () => {
+    const { getAllByRole, getByRole } = render(<Games />);
+    expect(getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Pylon Duel', 'Blockwright']);
+    for (const game of GAMES) {
+      expect(getByRole('link', { name: `Play ${game.name}` }).getAttribute('href')).toBe(`play/${game.folder}/`);
+    }
+    const hrefs = getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(hrefs).toContain(`${REPOSITORY}/tree/main/examples/pylon-duel`);
+    expect(hrefs).toContain('https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/blockwright');
+  });
+
+  it('builds each game page from its example folder, unchanged', () => {
+    // jsdom gives import.meta.url an http address, so paths start from the repository, where Vitest runs.
+    const file = (path: string) => join(process.cwd(), path);
+    const config = readFileSync(file('vite.config.ts'), 'utf8');
+    for (const game of GAMES) {
+      const main = readFileSync(file(`demo/play/${game.folder}/main.jsx`), 'utf8');
+      expect(main).toContain(`'../../../examples/${game.folder}/src/App.jsx'`);
+      expect(existsSync(file(`examples/${game.folder}/src/App.jsx`))).toBe(true);
+      expect(config).toContain(`page('play/${game.folder}/index.html')`);
+    }
   });
 });

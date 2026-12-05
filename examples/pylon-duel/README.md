@@ -2,7 +2,7 @@
 
 A game against the computer made with [videotex-ui](https://github.com/Gleaming0427/videotex-ui), React and Vite. A telegraph line crosses the country on seven pylons, and you and the Operator bid charge, in secret, to power them.
 
-[Play it on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/pylon-duel), or run it on your computer:
+[Play it on the demo site](https://gleaming0427.github.io/videotex-ui/play/pylon-duel/), [open it on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/pylon-duel), or run it on your computer:
 
 ```bash
 npm install
