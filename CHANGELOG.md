@@ -7,7 +7,7 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 ### Added
 
 - In the repository, not in the package: `examples/pylon-duel`, a game against the computer made with the public API only (sealed bids to power seven pylons; Send, Correction, Cancel, Index, Next, Back, Guide and Repeat), to open on StackBlitz or run with `npm run dev`.
-- In the repository, not in the package: `examples/blockwright`, a game made with the public API only, where you forge mosaic characters to order, block by block with the keys 1 to 6, in a timed run or in practice; to open on StackBlitz or run with `npm run dev`.
+- In the repository, not in the package: `examples/blockwright`, a game made with the public API only, where you forge mosaic characters to order, block by block with the keys 1 to 6 or six buttons under the screen, in a timed run or in practice; to open on StackBlitz or run with `npm run dev`.
 - The demo site has a Games section, and the two games can be played there: `play/pylon-duel/` and `play/blockwright/`. Each page is built from its folder in `examples/`, unchanged, with the library of the repository.
 
 ### Changed

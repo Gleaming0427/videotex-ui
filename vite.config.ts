@@ -40,6 +40,9 @@ export default defineConfig({
       { find: /^videotex-ui$/, replacement: file('src/index.ts') },
       { find: /^videotex-ui\/styles\.css$/, replacement: file('src/styles/videotex.css') },
     ],
+    // One React for the whole page, even after `npm install` in a game's folder: a second copy, from
+    // examples/<game>/node_modules, would break the hooks.
+    dedupe: ['react', 'react-dom'],
   },
   // Shown in the footer of the demo.
   define: { __VIDEOTEX_UI_VERSION__: JSON.stringify(version) },

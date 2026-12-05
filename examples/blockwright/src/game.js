@@ -65,6 +65,12 @@ export function newRun(mode, random = Math.random) {
 const cellCount = (run) => run.order.w * run.order.h;
 const at = (run, i) => [Math.floor(i / run.order.w), i % run.order.w];
 
+/** The cell being worked on: its blocks as you lit them, and the ink the order asks for. */
+export function currentCell(run) {
+  const [cy, cx] = at(run, run.cell);
+  return { mask: run.work[cy][cx], ink: run.order.inks[cy][cx] };
+}
+
 /** Toggles block `block` (1 to 6) of the cell being worked on. */
 export function toggle(run, block) {
   if (run.over || !(block >= 1 && block <= 6)) return run;

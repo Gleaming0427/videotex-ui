@@ -221,7 +221,10 @@ export function App() {
         )}
         <Divider row={22} />
       </Screen>
-      <FunctionKeys shortcuts onKey={onKey} style={{ margin: '16px auto 0' }} />
+      {/* The function keys, centered under the screen. */}
+      <div style={{ display: 'grid', justifyItems: 'center', marginTop: 16 }}>
+        <FunctionKeys shortcuts onKey={onKey} />
+      </div>
     </main>
   );
 }
