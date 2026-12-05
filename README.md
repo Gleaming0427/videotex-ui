@@ -12,6 +12,8 @@ A React UI kit inspired by the French Minitel and Videotex: a 40 × 25 screen dr
 
 **[Edit an example on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/vite)**: a small service with a menu, tables and function keys ([examples/vite](examples/vite)), in your browser, with nothing to install.
 
+**[Play Pylon Duel on StackBlitz](https://stackblitz.com/github/Gleaming0427/videotex-ui/tree/main/examples/pylon-duel)**: a game against the computer, with sealed bids to power seven pylons, played with the function keys ([examples/pylon-duel](examples/pylon-duel)).
+
 ## Features
 
 - **14 components**: `Screen`, `FunctionKeys`, `Title`, `BigText`, `StatusRow`, `KeyHint`, `Menu`, `InputField`, `TextArea`, `Table`, `ProgressBar`, `Frame`, `Divider` and `Mosaic`. Placed on a screen, they are drawn with its cells; anywhere else in a page, they keep the Videotex font and colors.
