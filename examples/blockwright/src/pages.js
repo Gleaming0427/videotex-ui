@@ -115,7 +115,8 @@ export function forgePage(run) {
   b.moveTo(5, 22).print('YOUR WORK', { fg: 'white' });
   magnified(b, 6, 2, order.masks, order.inks);
   magnified(b, 6, 22, work, order.inks, {
-    highlight: (i) => (i === run.cell ? 'cyan' : run.wrong.includes(i) ? 'red' : null),
+    // A cell to fix shows in red even when it is the one being worked on: one-cell orders need it.
+    highlight: (i) => (run.wrong.includes(i) ? 'red' : i === run.cell ? 'cyan' : null),
   });
   b.moveTo(13, 2).print('actual size', { fg: 'cyan' });
   actual(b, 13, 14, order.masks, order.inks);

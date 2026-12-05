@@ -120,7 +120,11 @@ export function App() {
   // The function keys: buttons under the screen, the hints on the screen, or Enter, Backspace,
   // Escape, Home, Page Up, Page Down, ? and End on a keyboard.
   const onKey = (key) => {
-    if (key === 'repeat') return setReplay((n) => n + 1);
+    if (key === 'repeat') {
+      // The screen is drawn again at 1,200 baud: the clock waits until it is done, as at the start.
+      setReady(false);
+      return setReplay((n) => n + 1);
+    }
     if (screen === 'title') {
       if (key === 'send') open(Number(choice || 0) - 1);
       else if (key === 'guide') go('rules');

@@ -11,8 +11,11 @@ export const MISSES = 3;
 
 /** Width and height in cells of each order's piece. */
 const SIZES = [[1, 1], [1, 1], [2, 1], [2, 1], [2, 1], [3, 1], [2, 2], [2, 2], [3, 2], [3, 2]];
-/** Inks for the pieces: the eight colours without black and blue, the background and the grid. */
-const INKS = ['yellow', 'cyan', 'green', 'magenta', 'white', 'red'];
+/**
+ * Inks for the pieces: the eight colours without black and blue (the background and the grid) and
+ * red, which marks the cells to fix.
+ */
+const INKS = ['yellow', 'cyan', 'green', 'magenta', 'white'];
 
 /** Seconds for an order of `cells` cells in the timed forge. */
 export const timeFor = (cells) => 15 + 7 * cells;
