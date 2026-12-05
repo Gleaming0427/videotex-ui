@@ -5,6 +5,12 @@ import { gamePage, RULES_PAGES, rulesPage, titlePage } from './pages.js';
 
 const MENU = ['Play', 'How to play'];
 
+/**
+ * FunctionKeys leaves Home, End and ? to a text field, where they move the caret or type. The fields
+ * here hold digits only, so those keys act as Index, Repeat and Guide there too.
+ */
+const FIELD_SHORTCUTS = { Home: 'index', End: 'repeat', '?': 'guide' };
+
 const RESULTS = {
   player: { text: 'YOU WIN', fg: 'yellow' },
   operator: { text: 'YOU LOSE', fg: 'magenta' },
@@ -95,6 +101,13 @@ export function App() {
     else if (key === 'guide') go('rules');
   };
 
+  const fieldKeys = (event) => {
+    const key = FIELD_SHORTCUTS[event.key];
+    if (!key) return;
+    event.preventDefault();
+    onKey(key);
+  };
+
   const right =
     screen === 'game' ? `${Math.min(game.round + 1, PYLONS)}/${PYLONS}` : screen === 'rules' ? `${rules + 1}/${RULES_PAGES}` : '';
   const result = isOver(game) ? RESULTS[winner(game)] : null;
@@ -110,7 +123,17 @@ export function App() {
               {'PYLON\nDUEL'}
             </BigText>
             <Menu row={14} col={2} spacing={2} items={MENU} onSelect={open} aria-label="Menu" />
-            <InputField row={20} col={15} size={1} type="digits" label="Your choice, 1 or 2" value={choice} onChange={setChoice} autoFocus />
+            <InputField
+              row={20}
+              col={15}
+              size={1}
+              type="digits"
+              label="Your choice, 1 or 2"
+              value={choice}
+              onChange={setChoice}
+              onKeyDown={fieldKeys}
+              autoFocus
+            />
             <KeyHint name="send" row={23} col={1} onPress={() => onKey('send')}>
               open
             </KeyHint>
@@ -171,6 +194,7 @@ export function App() {
                   label={`Your bid, 0 to ${game.charge.player}`}
                   value={bid}
                   onChange={setBid}
+                  onKeyDown={fieldKeys}
                   autoFocus
                 />
                 <KeyHint name="send" row={23} col={1} onPress={() => onKey('send')}>
