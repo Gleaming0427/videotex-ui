@@ -4,6 +4,10 @@ Notable changes for each version. The format follows [Keep a Changelog](https://
 
 ## Unreleased
 
+### Added
+
+- In the repository, not in the package: `examples/blockwright`, a game made with the public API only, where you forge mosaic characters to order, block by block with the keys 1 to 6, in a timed run or in practice; to open on StackBlitz or run with `npm run dev`.
+
 ### Changed
 
 - `Screen`, DOM renderer: the progressive display shows each cell from one animation frame loop, instead of a CSS animation per cell. Each cell shows at the same time as before, at the next frame; the browser no longer goes through about a thousand animations at every frame. On the demo, in Lighthouse with a slowed-down phone, the main-thread work went from 3.7–4.0 s to 1.5–2.1 s and the total blocking time from 300–350 ms to 110–200 ms (three runs each). A timed cell carries its time in `data-vtx-at` (was `animation-delay`) and gets `data-vtx-shown` when it shows. Without motion (`prefers-reduced-motion`) the page shows at once, as before; so does a page rendered on a server and shown without scripts, in browsers that support the `scripting` media feature.
