@@ -22,6 +22,8 @@ export function App() {
   const [screen, setScreen] = useState('title');
   const [rules, setRules] = useState(0);
   const [game, setGame] = useState(() => newGame());
+  // A game has been started from the menu (the one above is only drawn in advance).
+  const [playing, setPlaying] = useState(false);
   // Counts the games, so that each new game is drawn again at 1,200 baud.
   const [games, setGames] = useState(0);
   // Repeat draws the screen again, as on a Minitel.
@@ -36,8 +38,8 @@ export function App() {
     return gamePage(game);
   }, [screen, rules, game]);
 
-  // A game has started and is not over: the rules then offer to go back to it.
-  const inGame = game.round > 0 && !isOver(game);
+  // A game is in progress, even before the first bid: the rules then offer to go back to it.
+  const inGame = playing && !isOver(game);
 
   const go = (next, page = 0) => {
     setScreen(next);
@@ -48,6 +50,7 @@ export function App() {
 
   const startGame = () => {
     setGame(newGame());
+    setPlaying(true);
     setGames((n) => n + 1);
     setBid('');
     go('game');
